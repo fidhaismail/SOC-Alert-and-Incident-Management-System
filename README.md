@@ -34,14 +34,17 @@ The goal of this project is to design and implement a **database application tha
 
 ---
 
-## System Architecture
+# System Architecture
+
+```
 Client (Web Interface)
-│
-▼
+        │
+        ▼
 Flask Backend API
-│
-▼
+        │
+        ▼
 PostgreSQL Database
+```
 
 The system follows a **three-tier architecture**:
 
@@ -147,6 +150,7 @@ timestamp
 ---
 
 ## Repository Structure
+```
 soc-alert-management
 │
 ├── database
@@ -168,6 +172,7 @@ soc-alert-management
 │ ├── UserManual.pdf
 │
 └── README.md
+```
 ## Installation
 
 ### 1. Clone the repository
