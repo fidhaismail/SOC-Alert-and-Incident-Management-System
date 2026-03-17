@@ -40,7 +40,7 @@ The goal of this project is to design and implement a **database application tha
 Client (Web Interface)
         │
         ▼
-Flask Backend API
+Node.js Backend API
         │
         ▼
 PostgreSQL Database
