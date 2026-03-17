@@ -134,7 +134,7 @@ timestamp
 
 **Backend**
 
-- Python Flask
+- Node.js with Express.js
 
 **Frontend**
 
