@@ -49,7 +49,7 @@ PostgreSQL Database
 The system follows a **three-tier architecture**:
 
 - **Presentation Layer** – HTML + Bootstrap UI
-- **Application Layer** – Flask backend
+- **Application Layer** – Node.js with Express.js
 - **Data Layer** – PostgreSQL database
 
 ---
