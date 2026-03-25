@@ -151,26 +151,86 @@ timestamp
 
 ## Repository Structure
 ```
-soc-alert-management
+soc-alert-system/
 │
-├── database
-│ ├── schema.sql
-│ ├── sample_data.sql
+├── backend/
+│   ├── src/
+│   │   ├── config/
+│   │   │   └── db.js
+│   │
+│   │   ├── models/
+│   │   │   ├── user.model.js
+│   │   │   ├── alert.model.js
+│   │   │   ├── incident.model.js
+│   │   │   ├── asset.model.js
+│   │   │   ├── responseAction.model.js
+│   │   │   └── logEntry.model.js
+│   │
+│   │   ├── controllers/
+│   │   │   ├── auth.controller.js
+│   │   │   ├── alert.controller.js
+│   │   │   ├── incident.controller.js
+│   │   │   ├── assignment.controller.js
+│   │   │   ├── asset.controller.js
+│   │   │   ├── response.controller.js
+│   │   │   └── user.controller.js
+│   │
+│   │   ├── routes/
+│   │   │   ├── auth.routes.js
+│   │   │   ├── alert.routes.js
+│   │   │   ├── incident.routes.js
+│   │   │   ├── assignment.routes.js
+│   │   │   ├── asset.routes.js
+│   │   │   ├── response.routes.js
+│   │   │   └── user.routes.js
+│   │
+│   │   ├── middleware/
+│   │   │   ├── auth.middleware.js
+│   │   │   └── role.middleware.js
+│   │
+│   │   ├── services/
+│   │   │   ├── alert.service.js
+│   │   │   ├── incident.service.js
+│   │   │   ├── assignment.service.js
+│   │   │   ├── asset.service.js
+│   │   │   └── response.service.js
+│   │
+│   │   ├── utils/
+│   │   │   └── validator.js
+│   │
+│   │   └── app.js
+│   │
+│   ├── server.js
+│   └── package.json
 │
-├── backend
-│ ├── app.py
-│ ├── requirements.txt
+├── database/
+│   ├── schema.sql
+│   ├── seed.sql
+│   └── queries.sql
 │
-├── templates
-│ ├── dashboard.html
-│ ├── alerts.html
-│ ├── incidents.html
+├── frontend/
+│   ├── index.html
+│   ├── css/
+│   ├── js/
+│   │   ├── api.js
+│   │   ├── auth.js
+│   │   ├── alerts.js
+│   │   ├── incidents.js
+│   │   ├── assets.js
+│   │   └── dashboard.js
+│   └── pages/
+│       ├── login.html
+│       ├── dashboard.html
+│       ├── alerts.html
+│       ├── incidents.html
+│       └── users.html
 │
-├── docs
-│ ├── SRS.pdf
-│ ├── DesignDocument.pdf
-│ ├── UserManual.pdf
+├── docs/
+│   ├── SRS.pdf
+│   ├── SDDD.pdf
+│   └── user_manual.pdf
 │
+├── .env
 └── README.md
 ```
 ## Installation
