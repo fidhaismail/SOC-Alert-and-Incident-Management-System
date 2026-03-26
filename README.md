@@ -201,6 +201,7 @@ soc-alert-system/
 │   │   └── app.js
 │   │
 │   ├── server.js
+|   ├── .env
 │   └── package.json
 │
 ├── database/
@@ -230,7 +231,6 @@ soc-alert-system/
 │   ├── SDDD.pdf
 │   └── user_manual.pdf
 │
-├── .env
 └── README.md
 ```
 ## Installation
