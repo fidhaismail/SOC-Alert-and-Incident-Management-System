@@ -238,7 +238,7 @@ soc-alert-system/
 ### 1. Clone the repository
 
 
-git clone https://github.com/yourusername/soc-alert-management.git
+git clone https://github.com/fidhaismail/soc-alert-management.git
 
 cd soc-alert-management
 
