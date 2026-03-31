@@ -1,176 +1,149 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SOC Dashboard</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: #f8f9fa;
-            color: #333;
-        }
-        .navbar {
-            background: linear-gradient(135deg, #1e3c72, #2a5298);
-            padding: 1rem 2rem;
-            color: white;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-        .nav-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .nav-brand h2 { font-size: 1.5rem; }
-        .nav-links a {
-            color: white;
-            text-decoration: none;
-            margin-left: 2rem;
-            padding: 0.5rem 1rem;
-            border-radius: 5px;
-            transition: all 0.3s ease;
-        }
-        .nav-links a:hover { background: rgba(255,255,255,0.2); }
-        .logout-btn {
-            background: #e74c3c;
-            padding: 0.5rem 1.5rem;
-            border-radius: 5px;
-            text-decoration: none;
-            color: white;
-            font-weight: 500;
-        }
-        .main-content {
-            max-width: 1200px;
-            margin: 2rem auto;
-            padding: 0 2rem;
-        }
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 2rem;
-            margin-bottom: 2rem;
-        }
-        .stat-card {
-            background: white;
-            padding: 2rem;
-            border-radius: 15px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
-            text-align: center;
-            transition: transform 0.3s ease;
-        }
-        .stat-card:hover { transform: translateY(-5px); }
-        .stat-number {
-            font-size: 2.5rem;
-            font-weight: bold;
-            margin-bottom: 0.5rem;
-        }
-        .stat-critical { color: #e74c3c; }
-        .stat-high { color: #f39c12; }
-        .stat-medium { color: #f1c40f; }
-        .stat-low { color: #27ae60; }
-        .recent-activity {
-            background: white;
-            border-radius: 15px;
-            padding: 2rem;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
-        }
-        .activity-item {
-            display: flex;
-            align-items: center;
-            padding: 1rem 0;
-            border-bottom: 1px solid #eee;
-        }
-        .activity-item:last-child { border-bottom: none; }
-        .activity-icon {
-            width: 50px;
-            height: 50px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-right: 1rem;
-            font-size: 1.2rem;
-            color: white;
-        }
-        .icon-critical { background: #e74c3c; }
-        .icon-high { background: #f39c12; }
-    </style>
+<meta charset="UTF-8">
+<title>SOC Dashboard</title>
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: #f4f6f9;
+}
+
+/* NAVBAR */
+.navbar {
+    background: linear-gradient(135deg,#1e3c72,#2a5298);
+    color: white;
+    padding: 15px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-links a {
+    color: white;
+    margin-left: 20px;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+/* MAIN */
+.main {
+    padding: 30px;
+}
+
+/* CARDS */
+.cards {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    width: 220px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+}
+
+.card h3 {
+    margin: 0;
+    font-size: 28px;
+}
+
+.card p {
+    margin: 5px 0 0;
+    color: gray;
+}
+
+/* ACTIVITY */
+.activity {
+    margin-top: 40px;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.activity-item {
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+}
+</style>
 </head>
+
 <body>
-    <nav class="navbar">
-        <div class="nav-container">
-            <div class="nav-brand">
-                <h2><i class="fas fa-shield-alt"></i> SOC Portal</h2>
-            </div>
-            <div class="nav-links">
-                <a href="dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
-                <a href="alerts.html"><i class="fas fa-bell"></i> Alerts</a>
-                <a href="incidents.html"><i class="fas fa-exclamation-triangle"></i> Incidents</a>
-                <a href="users.html"><i class="fas fa-users"></i> Users</a>
-                <a href="#" class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
-            </div>
-        </div>
-    </nav>
 
-    <div class="main-content">
-        <h1>Dashboard Overview</h1>
-        
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-number stat-critical">47</div>
-                <div><i class="fas fa-exclamation-triangle"></i> Critical Alerts</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-number stat-high">124</div>
-                <div><i class="fas fa-bell"></i> High Priority</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-number stat-medium">289</div>
-                <div><i class="fas fa-exclamation-circle"></i> Medium Priority</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-number stat-low">1,247</div>
-                <div><i class="fas fa-info-circle"></i> Low Priority</div>
-            </div>
-        </div>
+<!-- NAVBAR -->
+<div class="navbar">
+    <h2><i class="fas fa-shield-alt"></i> SOC Portal</h2>
 
-        <div class="recent-activity">
-            <h2>Recent Activity</h2>
-            <div class="activity-item">
-                <div class="activity-icon icon-critical">
-                    <i class="fas fa-skull"></i>
-                </div>
-                <div>
-                    <strong>Ransomware detected</strong> on server-01<br>
-                    <small>2 minutes ago</small>
-                </div>
-            </div>
-            <div class="activity-item">
-                <div class="activity-icon icon-high">
-                    <i class="fas fa-hackrf"></i>
-                </div>
-                <div>
-                    <strong>Brute force attempt</strong> on VPN gateway<br>
-                    <small>15 minutes ago</small>
-                </div>
-            </div>
-        </div>
+    <div class="nav-links">
+        <a href="index.html">Dashboard</a>
+        <a href="alerts/list.html">Alerts</a>
+        <a href="incidents/list.html">Incidents</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+<h2>Dashboard Overview</h2>
+
+<div class="cards">
+
+    <div class="card">
+        <h3>47</h3>
+        <p><i class="fas fa-exclamation-triangle"></i> Critical Alerts</p>
     </div>
 
-    <script>
-        // Check login status
-        if (!localStorage.getItem('loggedIn')) {
-            window.location.href = 'login.html';
-        }
+    <div class="card">
+        <h3>124</h3>
+        <p><i class="fas fa-bell"></i> High Alerts</p>
+    </div>
 
-        function logout() {
-            localStorage.removeItem('loggedIn');
-            window.location.href = 'login.html';
-        }
-    </script>
+    <div class="card">
+        <h3>32</h3>
+        <p><i class="fas fa-exclamation-circle"></i> Incidents</p>
+    </div>
+
+</div>
+
+<!-- RECENT ACTIVITY -->
+<div class="activity">
+    <h3>Recent Activity</h3>
+
+    <div class="activity-item">
+        ⚠️ Ransomware detected on server-01
+    </div>
+
+    <div class="activity-item">
+        🔐 Brute force attack detected
+    </div>
+
+</div>
+
+</div>
+
+<!-- SCRIPTS -->
+<script>
+
+// 🔒 AUTH CHECK
+if(!localStorage.getItem("loggedIn")){
+    window.location.href = "login.html";
+}
+
+// 🚪 LOGOUT
+function logout(){
+    localStorage.removeItem("loggedIn");
+    window.location.href = "login.html";
+}
+
+</script>
+
 </body>
 </html>
