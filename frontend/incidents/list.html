@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Incidents</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { display: flex; }
+        .sidebar {
+            width: 220px;
+            height: 100vh;
+            background-color: #343a40;
+            color: white;
+            padding: 20px;
+        }
+        .sidebar a {
+            color: white;
+            display: block;
+            margin: 10px 0;
+            text-decoration: none;
+        }
+        .sidebar a:hover {
+            background-color: #495057;
+            padding: 5px;
+        }
+        .content { flex: 1; padding: 20px; }
+        .topbar {
+            background: #f8f9fa;
+            padding: 10px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h4>SOC System</h4>
+    <a href="../index.html">Dashboard</a>
+    <a href="../alerts/list.html">Alerts</a>
+    <a href="list.html">Incidents</a>
+</div>
+
+<div class="content">
+    <div class="topbar">
+        <h5>Incidents</h5>
+    </div>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Status</th>
+                <th>Assigned Analyst</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>1</td>
+                <td>Server Breach</td>
+                <td>Investigating</td>
+                <td>John</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>
