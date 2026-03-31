@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Login</title>
+<style>
+body {
+    font-family: 'Segoe UI';
+    background: linear-gradient(135deg,#1e3c72,#2a5298);
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.box {
+    background:white;
+    padding:30px;
+    border-radius:10px;
+    width:300px;
+    text-align:center;
+}
+
+input {
+    width:100%;
+    padding:10px;
+    margin:10px 0;
+}
+
+button {
+    width:100%;
+    padding:10px;
+    background:#1e3c72;
+    color:white;
+    border:none;
+}
+
+.error { color:red; }
+</style>
+</head>
+
+<body>
+
+<div class="box">
+    <h2>SOC Login</h2>
+
+    <form id="loginForm">
+        <input type="text" id="username" placeholder="Username" required>
+        <input type="password" id="password" placeholder="Password" required>
+        <button>Login</button>
+        <div id="error" class="error"></div>
+    </form>
+</div>
+
+<script>
+document.getElementById('loginForm').addEventListener('submit', function(e){
+    e.preventDefault();
+
+    let u = document.getElementById('username').value;
+    let p = document.getElementById('password').value;
+
+    if(u === "admin" && p === "soc123"){
+        localStorage.setItem("loggedIn","true");
+        window.location.href = "index.html";
+    } else {
+        document.getElementById('error').innerText = "Invalid credentials";
+    }
+});
+</script>
+
+</body>
+</html>
