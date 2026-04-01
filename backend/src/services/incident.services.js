@@ -16,6 +16,13 @@ exports.convertAlertToIncident = async (alert_id) => {
     };
 
     const newIncident = await incidentModel.insertIncident(incident);
-
+    
+    await logModel.insertLog({
+        incident_id: newIncident.incident_id,
+        user_id: data.created_by,
+        action_type: "CREATE_INCIDENT",
+        description: `Incident ${newIncident.incident_id} created`
+    });
+    
     return newIncident;
 };

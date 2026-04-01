@@ -1,8 +1,11 @@
 const alertModel = require('../models/alert.model');
+const logModel = require('../models/log.model');
 
 exports.createAlert = async (data) => {
+
     if (!data.description || !data.severity || !data.created_by)
         throw new Error("Missing required fields");
+        
     const alert = {
         description: data.description, 
         severity: data.severity, 
@@ -10,5 +13,43 @@ exports.createAlert = async (data) => {
         timestamp: new Date(), 
         created_by: data.created_by 
         };
-    return await alertModel.insertAlert(alert); 
+        
+    const new = await alertModel.insertAlert(alert); 
+    
+    await logModel.insertLog({
+        incident_id: null,
+        user_id: data.created_by,
+        action_type: "CREATE_ALERT",
+        description: `Alert ${newAlert.alert_id} created`
+    });
+
+    return new;
 }; 
+
+
+exports.getAlertById = async (id) => {
+    const alert = await alertModel.getAlertById(id);
+
+    if (!alert) {
+        throw new Error("Alert not found");
+    }
+
+    return alert;
+};
+exports.assignIncidentToAlert = async (alert_id, incident_id) => {
+
+    const alert = await alertModel.getAlertById(alert_id);
+    if (!alert) {
+        throw new Error("Alert not found");
+    }
+    const res = await alertModel.assignIncidentToAlert(alert_id, incident_id);
+
+    await logModel.insertLog({
+        incident_id,
+        user_id,
+        action_type: "LINK_ALERT_INCIDENT",
+        description: `Alert ${alert_id} linked to Incident 
+        ${incident_id}`
+    });
+    return res;
+};
