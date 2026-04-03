@@ -1,5 +1,6 @@
 const alertModel = require('../models/alert.model');
 const incidentModel = require('../models/incident.model');
+const logModel = require('../models/log.model');
 
 exports.convertAlertToIncident = async (alert_id) => {
 
@@ -17,9 +18,11 @@ exports.convertAlertToIncident = async (alert_id) => {
 
     const newIncident = await incidentModel.insertIncident(incident);
     
+    await alertModel.assignIncidentToAlert(alert_id,newIncident.incident_id);
+    
     await logModel.insertLog({
         incident_id: newIncident.incident_id,
-        user_id: data.created_by,
+        user_id: alert.created_by,
         action_type: "CREATE_INCIDENT",
         description: `Incident ${newIncident.incident_id} created`
     });
