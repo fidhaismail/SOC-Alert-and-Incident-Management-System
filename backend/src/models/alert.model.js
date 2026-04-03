@@ -2,7 +2,7 @@ const db = require('../config/db');
 
 exports.insertAlert = async (alert) => {
     const query = `
-        INSERT INTO ALERT
+        INSERT INTO alert
         (alert_description, severity_level, status, alert_timestamp, created_by)
         VALUES($1,$2,$3,$4,$5)
         RETURNING *;

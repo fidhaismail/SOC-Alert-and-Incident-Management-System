@@ -16,9 +16,10 @@ exports.createAlert = async (req, res) => {
     }
 };
 
-exports.getAlertById = async(req, res) => (
+exports.getAlertById = async(req, res) => {
     try {
-        const alert= await alertService.getAlertById(req.body);
+        const id= req.params.id;
+        const alert= await alertService.getAlertById(id);
         res.status(200).json({
             message: "Alert Found",
             data: alert
@@ -33,14 +34,15 @@ exports.getAlertById = async(req, res) => (
 exports.assignIncidentToAlert = async (req, res) => {
     try {
         const { alert_id, incident_id } = req.body;
-
-        await alertService.assignIncidentToAlert(alert_id, incident_id);
         
-        if (!alert_id || !incident_id) {
+         if (!alert_id || !incident_id) {
             return res.status(400).json({
             message: "alert_id and incident_id required"
          });
         }
+        
+        await alertService.assignIncidentToAlert(alert_id, incident_id);
+    
         res.status(200).json({
             message: "Incident linked successfully"
         });

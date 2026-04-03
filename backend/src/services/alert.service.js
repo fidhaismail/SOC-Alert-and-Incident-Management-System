@@ -9,12 +9,12 @@ exports.createAlert = async (data) => {
     const alert = {
         description: data.description, 
         severity: data.severity, 
-        status: "Open", 
+        status: "New", 
         timestamp: new Date(), 
         created_by: data.created_by 
         };
         
-    const new = await alertModel.insertAlert(alert); 
+    const newAlert = await alertModel.insertAlert(alert); 
     
     await logModel.insertLog({
         incident_id: null,
@@ -23,7 +23,7 @@ exports.createAlert = async (data) => {
         description: `Alert ${newAlert.alert_id} created`
     });
 
-    return new;
+    return newAlert;
 }; 
 
 
@@ -36,8 +36,8 @@ exports.getAlertById = async (id) => {
 
     return alert;
 };
-exports.assignIncidentToAlert = async (alert_id, incident_id) => {
 
+exports.assignIncidentToAlert = async (alert_id, incident_id) => {
     const alert = await alertModel.getAlertById(alert_id);
     if (!alert) {
         throw new Error("Alert not found");
@@ -46,7 +46,7 @@ exports.assignIncidentToAlert = async (alert_id, incident_id) => {
 
     await logModel.insertLog({
         incident_id,
-        user_id,
+        user_id: alert.created_by,
         action_type: "LINK_ALERT_INCIDENT",
         description: `Alert ${alert_id} linked to Incident 
         ${incident_id}`
