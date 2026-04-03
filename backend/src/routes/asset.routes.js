@@ -1,4 +1,61 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
+const pool = require("../config/db");
 
+// GET all assets
+router.get("/", async (req, res) => {
+  try {
+    const result = await pool.query("SELECT * FROM assets ORDER BY asset_id");
+    res.json(result.rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST create a new asset
+router.post("/", async (req, res) => {
+  try {
+    const { asset_id, asset_name, asset_type, ip_address, criticality } = req.body;
+
+    if (!asset_id || !asset_name || !asset_type || !criticality) {
+      return res.status(400).json({ error: "asset_id, asset_name, asset_type, and criticality are required" });
+    }
+
+    const query = `
+      INSERT INTO assets (asset_id, asset_name, asset_type, ip_address, criticality)
+      VALUES ($1, $2, $3, $4, $5)
+      RETURNING *;
+    `;
+
+    const values = [asset_id, asset_name, asset_type, ip_address, criticality];
+    const result = await pool.query(query, values);
+
+    res.status(201).json(result.rows[0]);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+// POST link asset to incident
+router.post("/link-incident", async (req, res) => {
+  try {
+    const { incident_id, asset_id } = req.body;
+
+    if (!incident_id || !asset_id) {
+      return res.status(400).json({ error: "incident_id and asset_id are required" });
+    }
+
+    const query = `
+      INSERT INTO incident_asset (incident_id, asset_id)
+      VALUES ($1, $2)
+      RETURNING *;
+    `;
+
+    const values = [incident_id, asset_id];
+    const result = await pool.query(query, values);
+
+    res.status(201).json(result.rows[0]);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 module.exports = router;
