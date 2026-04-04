@@ -1,13 +1,13 @@
 const pool = require('../config/db');
 
 // Create Asset
-const createAsset = async (asset_id, asset_name, asset_type, ip_address, criticality) => {
+const createAsset = async (asset_name, asset_type, ip_address, criticality) => {
   const query = `
-    INSERT INTO asset (asset_id, asset_name, asset_type, ip_address, criticality)
-    VALUES ($1, $2, $3, $4, $5)
+    INSERT INTO asset (asset_name, asset_type, ip_address, criticality)
+    VALUES ($1, $2, $3, $4)
     RETURNING *;
   `;
-  const values = [asset_id, asset_name, asset_type, ip_address, criticality];
+  const values = [asset_name, asset_type, ip_address, criticality];
   const result = await pool.query(query, values);
   return result.rows[0];
 };

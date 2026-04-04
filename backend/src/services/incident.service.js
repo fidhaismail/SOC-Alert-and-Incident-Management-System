@@ -5,7 +5,7 @@ const logModel = require('../models/log.model');
 exports.convertAlertToIncident = async (alert_id) => {
     const alert = await alertModel.getAlertById(alert_id);
     if (!alert) {
-        throw new Error("Incident not found");
+        throw new Error("Alert not found");
     }
 
     const incident = {
