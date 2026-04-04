@@ -1,6 +1,6 @@
 (function(){
   const conf = window.__SOC_CONFIG__ || {};
-  const API_BASE=conf.apiBaseUrl||((location.protocol==='http:'||location.protocol==='https:')?`${location.protocol}//${location.hostname}:4000`:'http://127.0.0.1:4000');
+  const API_BASE=conf.apiBaseUrl||`${location.protocol}//${location.host}`;
   const state={user:readUser(),token:localStorage.getItem('token')||'',perPage:8};
 
   function readUser(){ try{return JSON.parse(localStorage.getItem('user')||'null')}catch{return null} }
