@@ -1,5 +1,5 @@
 const pool = require("../config/db");
-
+const logEntry = require("../utils/logger");
 exports.assignAnalyst = async (req,res) => {
     const {incident_id,analyst_id} = req.body;
     
@@ -26,6 +26,8 @@ exports.assignAnalyst = async (req,res) => {
             "UPDATE incident SET assigned_analyst_id = $1 WHERE incident_id = $2",
             [analyst_id,incident_id]
         );
+        await logEntry(req.user.user_id, incident_id, "ASSIGN", "Assigned analyst");
+
         res.json({message : "Analyst assigned successfully"});
     }catch(err){
         console.error(err);
