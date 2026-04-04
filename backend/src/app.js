@@ -1,18 +1,23 @@
 const express = require('express');
 const app = express();
 
-// middleware
 app.use(express.json());
 
-// root route
-app.get('/', (req, res) => {
-    res.send("Server is working");
-});
-
-// routes
+const authRoutes = require('./routes/auth.routes');
+const testRoutes = require('./routes/test.routes');
+const assignmentRoutes = require('./routes/assignment.routes');
+const userRoutes = require('./routes/user.routes');
 const alertRoutes = require('./routes/alert.route');
 const incidentRoutes = require('./routes/incident.route');
 
+app.get('/', (req, res) => {
+  res.send('Server is working');
+});
+
+app.use('/auth', authRoutes);
+app.use('/test', testRoutes);
+app.use('/api', assignmentRoutes);
+app.use('/', userRoutes);
 app.use('/api/v1', alertRoutes);
 app.use('/api/v1', incidentRoutes);
 
