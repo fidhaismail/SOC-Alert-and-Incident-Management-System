@@ -31,7 +31,7 @@ app.use('/responses', responseRoutes);
 const frontendPath = path.resolve(__dirname, "../../frontend");
 app.use(express.static(frontendPath));
 
-app.get("*", (req, res) => {
+app.get(/^(?!\/(auth|test|api|assets|responses)(\/|$)).*/, (req, res) => {
   res.sendFile(path.join(frontendPath, "login.html"));
 });
 
