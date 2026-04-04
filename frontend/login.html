@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Login - SOC Portal</title>
-  <link rel="stylesheet" href="/shared/common.css" />
+  <link rel="stylesheet" href="shared/common.css" />
 </head>
 <body style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1e3c72,#2a5298)">
   <div class="panel" style="width:min(360px,95vw)">
@@ -16,9 +16,9 @@
       <div id="err" class="small" style="color:#dc2626"></div>
     </form>
   </div>
-  <script src="/shared/app.js"></script>
+  <script src="shared/app.js"></script>
   <script>
-    if(localStorage.getItem('token')) location.href='/index.html';
+    if(localStorage.getItem('token')) location.href='index.html';
     document.getElementById('loginForm').addEventListener('submit', async (e)=>{
       e.preventDefault();
       const err=document.getElementById('err'); err.textContent='';
@@ -26,7 +26,7 @@
       const password=document.getElementById('password').value;
       if(!email){err.textContent='Email is required';return;}
       if(!password){err.textContent='Password is required';return;}
-      try{ await SOC.api.login(email,password); SOC.showToast('Login successful','success'); location.href='/index.html'; }
+      try{ await SOC.api.login(email,password); SOC.showToast('Login successful','success'); location.href='index.html'; }
       catch(ex){ err.textContent=ex.message||'Login failed'; }
     });
   </script>
