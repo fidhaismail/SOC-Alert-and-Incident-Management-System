@@ -1,1 +1,149 @@
-//index
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SOC Dashboard</title>
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: #f4f6f9;
+}
+
+/* NAVBAR */
+.navbar {
+    background: linear-gradient(135deg,#1e3c72,#2a5298);
+    color: white;
+    padding: 15px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-links a {
+    color: white;
+    margin-left: 20px;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+/* MAIN */
+.main {
+    padding: 30px;
+}
+
+/* CARDS */
+.cards {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    width: 220px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+}
+
+.card h3 {
+    margin: 0;
+    font-size: 28px;
+}
+
+.card p {
+    margin: 5px 0 0;
+    color: gray;
+}
+
+/* ACTIVITY */
+.activity {
+    margin-top: 40px;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.activity-item {
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <h2><i class="fas fa-shield-alt"></i> SOC Portal</h2>
+
+    <div class="nav-links">
+        <a href="index.html">Dashboard</a>
+        <a href="alerts/list.html">Alerts</a>
+        <a href="incidents/list.html">Incidents</a>
+        <a href="#" onclick="logout()">Logout</a>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+<h2>Dashboard Overview</h2>
+
+<div class="cards">
+
+    <div class="card">
+        <h3>47</h3>
+        <p><i class="fas fa-exclamation-triangle"></i> Critical Alerts</p>
+    </div>
+
+    <div class="card">
+        <h3>124</h3>
+        <p><i class="fas fa-bell"></i> High Alerts</p>
+    </div>
+
+    <div class="card">
+        <h3>32</h3>
+        <p><i class="fas fa-exclamation-circle"></i> Incidents</p>
+    </div>
+
+</div>
+
+<!-- RECENT ACTIVITY -->
+<div class="activity">
+    <h3>Recent Activity</h3>
+
+    <div class="activity-item">
+        ⚠️ Ransomware detected on server-01
+    </div>
+
+    <div class="activity-item">
+        🔐 Brute force attack detected
+    </div>
+
+</div>
+
+</div>
+
+<!-- SCRIPTS -->
+<script>
+
+// 🔒 AUTH CHECK
+if(!localStorage.getItem("loggedIn")){
+    window.location.href = "login.html";
+}
+
+// 🚪 LOGOUT
+function logout(){
+    localStorage.removeItem("loggedIn");
+    window.location.href = "login.html";
+}
+
+</script>
+
+</body>
+</html>

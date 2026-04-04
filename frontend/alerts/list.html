@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alerts - SOC Portal</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Reuse navbar and base styles from dashboard */
+        /* ... (copy navbar styles from dashboard.html) ... */
+        .main-content { max-width: 1200px; margin: 2rem auto; padding: 0 2rem; }
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        .filters {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .filter-select, .search-input {
+            padding: 10px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .filter-select:focus, .search-input:focus {
+            outline: none;
+            border-color: #1e3c72;
+        }
+        .alerts-table {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            background: #1e3c72;
+            color: white;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+        tr:hover { background: #f8f9fa; }
+        .severity {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: white;
+        }
+        .severity.critical { background: #e74c3c; }
+        .severity.high { background: #f39c12; }
+        .severity.medium { background: #f1c40f; color: #333; }
+        .severity.low { background: #27ae60; }
+        .status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .status.new { background: #3498db; color: white; }
+        .status.in-progress { background: #f39c12; color: white; }
+        .status.resolved { background: #27ae60; color: white; }
+        .actions button {
+            background: none;
+            border: none;
+            padding: 5px 10px;
+            margin-right: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .btn-view { background: #3498db; color: white; }
+        .btn-escalate { background: #e67e22; color: white; }
+    </style>
+</head>
+<body>
+    <!-- Navbar (copy from dashboard.html) -->
+    
+    <div class="main-content">
+        <div class="page-header">
+            <h1><i class="fas fa-bell"></i> Security Alerts</h1>
+            <div class="filters">
+                <input type="text" class="search-input" placeholder="Search alerts...">
+                <select class="filter-select">
+                    <option>All Severities</option>
+                    <option>Critical</option>
+                    <option>High</option>
+                    <option>Medium</option>
+                    <option>Low</option>
+                </select>
+                <select class="filter-select">
+                    <option>All Status</option>
+                    <option>New</option>
+                    <option>In Progress</option>
+                    <option>Resolved</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="alerts-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Severity</th>
+                        <th>Source</th>
+                        <th>Description</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>ALERT-001</td>
+                        <td><span class="severity critical">Critical</span></td>
+                        <td>SIEM</td>
+                        <td>Ransomware detected on server-01</td>
+                        <td>2 min ago</td>
+                        <td><span class="status new">New</span></td>
+                        <td>
+                            <button class="btn-view"><i class="fas fa-eye"></i></button>
+                            <button class="btn-escalate"><i class="fas fa-arrow-up"></i></button>
+                        </td>
+                    </tr>
+                    <!-- Add more sample rows -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Login check and logout script (copy from dashboard.html) -->
+</body>
+</html>
