@@ -39,6 +39,18 @@ exports.getUsers = async (req, res) => {
   }
 };
 
+exports.getAnalysts = async (req, res) => {
+  try {
+    const result = await pool.query(
+      "SELECT user_id,user_name,email,role FROM app_user WHERE role = 'Analyst' ORDER BY user_id"
+    );
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error" });
+  }
+};
+
 exports.deleteUser = async (req, res) => {
   const { id } = req.params;
   try {

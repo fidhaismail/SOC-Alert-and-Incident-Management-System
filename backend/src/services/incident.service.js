@@ -39,6 +39,10 @@ exports.getIncidentById = async (id) => {
     return incident;
 };
 
+exports.listIncidents = async () => {
+    return incidentModel.listIncidents();
+};
+
 exports.assignAnalystToIncident = async (incident_id,analyst_id,manager_id) =>{
     const incident= await incidentModel.getIncidentById(incident_id);
     

@@ -6,6 +6,9 @@ const alertController = require('../controllers/alert.controller');
 // create alert
 router.post('/alerts', alertController.createAlert);
 
+// list alerts
+router.get('/alerts', alertController.listAlerts);
+
 // get alert by id
 router.get('/alerts/:id', alertController.getAlertById);
 

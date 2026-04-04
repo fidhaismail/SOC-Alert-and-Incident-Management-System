@@ -1,149 +1,59 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>SOC Dashboard</title>
-
-<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-
-<style>
-body {
-    margin: 0;
-    font-family: 'Segoe UI', sans-serif;
-    background: #f4f6f9;
-}
-
-/* NAVBAR */
-.navbar {
-    background: linear-gradient(135deg,#1e3c72,#2a5298);
-    color: white;
-    padding: 15px 25px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.nav-links a {
-    color: white;
-    margin-left: 20px;
-    text-decoration: none;
-    font-weight: 500;
-}
-
-/* MAIN */
-.main {
-    padding: 30px;
-}
-
-/* CARDS */
-.cards {
-    display: flex;
-    gap: 20px;
-    flex-wrap: wrap;
-}
-
-.card {
-    background: white;
-    padding: 25px;
-    border-radius: 12px;
-    width: 220px;
-    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
-}
-
-.card h3 {
-    margin: 0;
-    font-size: 28px;
-}
-
-.card p {
-    margin: 5px 0 0;
-    color: gray;
-}
-
-/* ACTIVITY */
-.activity {
-    margin-top: 40px;
-    background: white;
-    padding: 20px;
-    border-radius: 12px;
-}
-
-.activity-item {
-    padding: 10px 0;
-    border-bottom: 1px solid #eee;
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard - SOC Portal</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/shared/common.css" />
 </head>
-
 <body>
-
-<!-- NAVBAR -->
-<div class="navbar">
+  <div class="navbar">
     <h2><i class="fas fa-shield-alt"></i> SOC Portal</h2>
-
     <div class="nav-links">
-        <a href="index.html">Dashboard</a>
-        <a href="alerts/list.html">Alerts</a>
-        <a href="incidents/list.html">Incidents</a>
-        <a href="#" onclick="logout()">Logout</a>
+      <a data-nav="index.html" href="/index.html">Dashboard</a>
+      <a data-nav="alerts/list.html" href="/alerts/list.html">Alerts</a>
+      <a data-nav="incidents/list.html" href="/incidents/list.html">Incidents</a>
+      <a data-nav="assets/list.html" href="/assets/list.html">Assets</a>
+      <a data-nav="responses/list.html" href="/responses/list.html">Responses</a>
+      <a data-nav="users/list.html" data-role="Administrator" href="/users/list.html">Users</a>
+      <a href="#" onclick="SOC.logout()">Logout</a>
     </div>
-</div>
-
-<!-- MAIN CONTENT -->
-<div class="main">
-
-<h2>Dashboard Overview</h2>
-
-<div class="cards">
-
-    <div class="card">
-        <h3>47</h3>
-        <p><i class="fas fa-exclamation-triangle"></i> Critical Alerts</p>
+  </div>
+  <div class="main">
+    <div class="header-row">
+      <h2>Dashboard Overview</h2>
+      <div class="muted" id="whoami"></div>
     </div>
-
-    <div class="card">
-        <h3>124</h3>
-        <p><i class="fas fa-bell"></i> High Alerts</p>
+    <div class="card-grid" id="stats"></div>
+    <div class="panel">
+      <h3 style="margin-top:0">Recent Activity</h3>
+      <div id="activity" class="muted">Loading...</div>
     </div>
-
-    <div class="card">
-        <h3>32</h3>
-        <p><i class="fas fa-exclamation-circle"></i> Incidents</p>
-    </div>
-
-</div>
-
-<!-- RECENT ACTIVITY -->
-<div class="activity">
-    <h3>Recent Activity</h3>
-
-    <div class="activity-item">
-        ⚠️ Ransomware detected on server-01
-    </div>
-
-    <div class="activity-item">
-        🔐 Brute force attack detected
-    </div>
-
-</div>
-
-</div>
-
-<!-- SCRIPTS -->
-<script>
-
-// 🔒 AUTH CHECK
-if(!localStorage.getItem("loggedIn")){
-    window.location.href = "login.html";
-}
-
-// 🚪 LOGOUT
-function logout(){
-    localStorage.removeItem("loggedIn");
-    window.location.href = "login.html";
-}
-
-</script>
-
+  </div>
+  <script src="/shared/app.js"></script>
+  <script>
+    SOC.requireAuth(); SOC.setActiveNav(); SOC.applyRoleNav();
+    const user=SOC.state.user||{}; document.getElementById('whoami').textContent = user.role ? `Role: ${user.role}` : '';
+    async function load(){
+      try{
+        const [alerts,incidents,responses]=await Promise.all([SOC.api.getAlerts(),SOC.api.getIncidents(),SOC.api.getResponses()]);
+        const critical=alerts.filter(a=>a.severity_level==='Critical').length;
+        const high=alerts.filter(a=>a.severity_level==='High').length;
+        const openInc=incidents.filter(i=>i.incident_status==='Open'||i.incident_status==='In Progress').length;
+        document.getElementById('stats').innerHTML=`
+          <div class='card'><h3>${critical}</h3><p>Critical Alerts</p></div>
+          <div class='card'><h3>${high}</h3><p>High Alerts</p></div>
+          <div class='card'><h3>${openInc}</h3><p>Open/In-Progress Incidents</p></div>
+          <div class='card'><h3>${responses.length}</h3><p>Response Actions</p></div>`;
+        const items=[];
+        alerts.slice(0,3).forEach(a=>items.push(`Alert #${a.alert_id}: ${SOC.esc(a.alert_description)}`));
+        incidents.slice(0,3).forEach(i=>items.push(`Incident #${i.incident_id}: ${SOC.esc(i.title)}`));
+        responses.slice(0,3).forEach(r=>items.push(`Response #${r.action_id}: ${SOC.esc(r.action_type)}`));
+        document.getElementById('activity').innerHTML = items.length ? items.map(x=>`<div style='padding:6px 0;border-bottom:1px solid #eee'>${x}</div>`).join('') : 'No activity yet';
+      }catch(e){ document.getElementById('activity').textContent=e.message; }
+    }
+    load();
+  </script>
 </body>
 </html>

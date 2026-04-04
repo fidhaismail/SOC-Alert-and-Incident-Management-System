@@ -22,6 +22,13 @@ exports.getAlertById = async (id) => {
     return result.rows.length ? result.rows[0]: null;
 };
 
+exports.listAlerts = async () => {
+    const result = await db.query(
+        'SELECT * FROM alert ORDER BY alert_timestamp DESC'
+    );
+    return result.rows;
+};
+
 exports.assignIncidentToAlert = async (alert_id,incident_id) => {
     const query = ` 
         UPDATE alert
@@ -30,4 +37,3 @@ exports.assignIncidentToAlert = async (alert_id,incident_id) => {
         `;
     const result = await db.query(query,[incident_id,alert_id]);
 };
-

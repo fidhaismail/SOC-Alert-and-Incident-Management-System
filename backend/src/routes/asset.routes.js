@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const pool = require("../config/db");
+const { writeLimiter, readLimiter } = require("../middleware/rateLimit.middleware");
 
 // GET all asset
 router.get("/", async (req, res) => {
@@ -13,7 +14,7 @@ router.get("/", async (req, res) => {
 });
 
 // POST create a new asset
-router.post("/", async (req, res) => {
+router.post("/", writeLimiter, async (req, res) => {
   try {
     const { asset_name, asset_type, ip_address, criticality } = req.body;
 
@@ -36,7 +37,7 @@ router.post("/", async (req, res) => {
   }
 });
 // POST link asset to incident
-router.post("/link-incident", async (req, res) => {
+router.post("/link-incident", writeLimiter, async (req, res) => {
   try {
     const { incident_id, asset_id } = req.body;
 
@@ -54,6 +55,24 @@ router.post("/link-incident", async (req, res) => {
     const result = await pool.query(query, values);
 
     res.status(201).json(result.rows[0]);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET assets linked to an incident
+router.get("/incident/:incidentId", readLimiter, async (req, res) => {
+  try {
+    const { incidentId } = req.params;
+    const result = await pool.query(
+      `SELECT a.* 
+       FROM incident_asset ia
+       JOIN asset a ON a.asset_id = ia.asset_id
+       WHERE ia.incident_id = $1
+       ORDER BY a.asset_id`,
+      [incidentId]
+    );
+    res.json(result.rows);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

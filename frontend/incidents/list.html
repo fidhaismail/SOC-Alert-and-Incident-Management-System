@@ -1,25 +1,98 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Incidents - SOC Portal</title>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <!-- Similar styling to alerts.html with incident-specific modifications -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Incidents - SOC Portal</title>
+  <link rel="stylesheet" href="/shared/common.css" />
 </head>
 <body>
-    <!-- Navbar -->
-    
-    <div class="main-content">
-        <div class="page-header">
-            <h1><i class="fas fa-exclamation-triangle"></i> Incidents</h1>
-            <button class="add-btn" style="background: #27ae60; color: white; padding: 12px 24px; border: none; border-radius: 8px; font-size: 16px; cursor: pointer;">
-                <i class="fas fa-plus"></i> New Incident
-            </button>
-        </div>
-
-        <!-- Similar table structure but for incidents -->
-        <!-- Columns: Incident ID, Priority, Affected Systems, Status, Assignee, SLA, Actions -->
+  <div class="navbar"><h2>SOC Portal</h2><div class="nav-links"><a href="/index.html">Dashboard</a><a href="/alerts/list.html">Alerts</a><a data-nav="incidents/list.html" href="/incidents/list.html">Incidents</a><a data-nav="assets/list.html" href="/assets/list.html">Assets</a><a data-nav="responses/list.html" href="/responses/list.html">Responses</a><a data-role="Administrator" href="/users/list.html">Users</a><a href="#" onclick="SOC.logout()">Logout</a></div></div>
+  <div class="main">
+    <div class="header-row"><h2>Incidents</h2><div class="row" style="max-width:840px"><input id="q" class="input" placeholder="Search incidents" /><select id="pri" class="select"><option value="">All priority</option><option>Low</option><option>Medium</option><option>High</option><option>Critical</option></select><select id="st" class="select"><option value="">All status</option><option>Open</option><option>In Progress</option><option>Resolved</option><option>Closed</option></select></div></div>
+    <div class="panel table-wrap">
+      <table class="table"><thead><tr><th>ID</th><th>Title</th><th>Priority</th><th>Status</th><th>Assignee</th><th>Actions</th></tr></thead><tbody id="tb"></tbody></table>
+      <div class="header-row" style="margin-top:8px"><button id="prev" class="btn btn-secondary">Prev</button><span id="pg" class="muted"></span><button id="next" class="btn btn-secondary">Next</button></div>
     </div>
+
+    <div class="panel" id="detailPanel">
+      <h3 style="margin-top:0">Incident Detail</h3>
+      <div id="detail" class="muted">Select an incident to view details.</div>
+      <hr />
+      <div class="row" data-role="Manager">
+        <select id="assignIncident" class="select"></select>
+        <select id="assignAnalyst" class="select"></select>
+        <button id="assignBtn" class="btn btn-primary">Assign Analyst (Manager)</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <select id="assetIncident" class="select"></select>
+        <select id="assetSelect" class="select"></select>
+        <button id="linkAssetBtn" class="btn btn-warn">Link Asset</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <select id="respIncident" class="select"></select>
+        <input id="respType" class="input" placeholder="Action type" />
+        <input id="respDesc" class="input" placeholder="Action description" />
+        <button id="respBtn" class="btn btn-ok">Add Response</button>
+      </div>
+    </div>
+  </div>
+  <script src="/shared/app.js"></script>
+  <script>
+    SOC.requireAuth(); SOC.setActiveNav(); SOC.applyRoleNav();
+    let all=[],page=1,assets=[];
+    function filtered(){ const q=document.getElementById('q').value.toLowerCase().trim(); const pri=document.getElementById('pri').value; const st=document.getElementById('st').value;
+      return all.filter(i=>(!q||String(i.incident_id).includes(q)||String(i.title).toLowerCase().includes(q))&&(!pri||i.priority===pri)&&(!st||i.incident_status===st)); }
+    function fillSelect(id,items,label,value){ const s=document.getElementById(id); s.innerHTML=items.map(x=>`<option value='${x[value]}'>${x[label]}</option>`).join(''); }
+    function render(){ const data=filtered().sort((a,b)=>b.incident_id-a.incident_id); const p=SOC.paginate(data,page,SOC.state.perPage); page=p.page;
+      document.getElementById('tb').innerHTML = p.items.length ? p.items.map(i=>`<tr>
+        <td>${i.incident_id}</td><td>${SOC.esc(i.title)}</td>
+        <td><span class='badge sev-${SOC.esc(i.priority)}'>${SOC.esc(i.priority)}</span></td>
+        <td><span class='badge status-${SOC.esc(i.incident_status)}'>${SOC.esc(i.incident_status)}</span></td>
+        <td>${SOC.esc(i.assigned_analyst_name||'-')}</td>
+        <td><button class='btn btn-secondary view-btn' data-incident-id='${i.incident_id}'>View</button></td>
+      </tr>`).join('') : '<tr><td colspan="6" class="muted">No incidents found</td></tr>';
+      document.getElementById('pg').textContent=`Page ${p.page}/${p.total}`;
+      document.getElementById('prev').disabled=p.page<=1; document.getElementById('next').disabled=p.page>=p.total;
+      const incOpts=all.map(i=>({id:i.incident_id,name:`#${i.incident_id} ${i.title.slice(0,30)}`}));
+      ['assignIncident','assetIncident','respIncident'].forEach(id=>fillSelect(id,incOpts,'name','id'));
+      fillSelect('assetSelect',assets.map(a=>({id:a.asset_id,name:`#${a.asset_id} ${a.asset_name}`})),'name','id');
+    }
+    async function viewIncident(id){
+      try{
+        const [inc,resp,as]=await Promise.all([SOC.api.getIncident(id),SOC.api.getResponsesByIncident(id),SOC.api.getAssetsByIncident(id)]);
+        document.getElementById('detail').innerHTML=`
+          <div><b>#${inc.incident_id}</b> ${SOC.esc(inc.title)}</div>
+          <div class='muted small'>Status: ${SOC.esc(inc.incident_status)} | Priority: ${SOC.esc(inc.priority)} | Assigned: ${SOC.esc(inc.assigned_analyst_name||inc.assigned_analyst_id||'-')}</div>
+          <div style='margin-top:8px'><b>Assets:</b> ${as.length?as.map(x=>SOC.esc(x.asset_name)).join(', '):'None'}</div>
+          <div style='margin-top:8px'><b>Response Timeline:</b>${resp.length?resp.map(r=>`<div class='small'>- [${SOC.esc(r.action_type)}] ${SOC.esc(r.action_description)}</div>`).join(''):' <span class="muted">No actions</span>'}</div>`;
+      }catch(e){document.getElementById('detail').textContent=e.message;}
+    }
+    async function load(){ try{ const [inc,a]=await Promise.all([SOC.api.getIncidents(),SOC.api.getAssets()]); all=inc; assets=a; render(); const analysts=await SOC.api.getAnalysts().catch(()=>[]); fillSelect('assignAnalyst',analysts.map(x=>({id:x.user_id,name:`#${x.user_id} ${x.user_name}`})),'name','id'); }
+      catch(e){document.getElementById('tb').innerHTML=`<tr><td colspan='6'>${SOC.esc(e.message)}</td></tr>`;} }
+
+    document.getElementById('assignBtn').addEventListener('click', async ()=>{
+      if(!SOC.requireRole(['Manager'])) return;
+      const incident_id=Number(document.getElementById('assignIncident').value); const analyst_id=Number(document.getElementById('assignAnalyst').value);
+      try{ await SOC.api.assignAnalyst(incident_id,analyst_id); SOC.showToast('Analyst assigned','success'); load(); }
+      catch(e){ SOC.showToast(e.message,'error'); }
+    });
+    document.getElementById('linkAssetBtn').addEventListener('click', async ()=>{
+      const incident_id=Number(document.getElementById('assetIncident').value); const asset_id=Number(document.getElementById('assetSelect').value);
+      try{ await SOC.api.linkAssetIncident(incident_id,asset_id); SOC.showToast('Asset linked','success'); }
+      catch(e){ SOC.showToast(e.message,'error'); }
+    });
+    document.getElementById('respBtn').addEventListener('click', async ()=>{
+      const incident_id=Number(document.getElementById('respIncident').value), action_type=document.getElementById('respType').value.trim(), action_description=document.getElementById('respDesc').value.trim();
+      if(!incident_id||!action_type||!action_description){ SOC.showToast('Fill response fields','error'); return;}
+      try{ await SOC.api.createResponse({incident_id,action_type,action_description}); SOC.showToast('Response added','success'); document.getElementById('respType').value='';document.getElementById('respDesc').value=''; }
+      catch(e){ SOC.showToast(e.message,'error'); }
+    });
+    ['q','pri','st'].forEach(id=>document.getElementById(id).addEventListener(id==='q'?'input':'change',()=>{page=1;render();}));
+    document.getElementById('tb').addEventListener('click',(e)=>{ const btn=e.target.closest('.view-btn'); if(!btn) return; const id=Number(btn.getAttribute('data-incident-id')); if(id) viewIncident(id); });
+    document.getElementById('prev').addEventListener('click',()=>{page--;render();});
+    document.getElementById('next').addEventListener('click',()=>{page++;render();});
+    load();
+  </script>
 </body>
 </html>

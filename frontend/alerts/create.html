@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Alert - SOC Portal</title>
+  <link rel="stylesheet" href="/shared/common.css" />
+</head>
+<body>
+  <div class="navbar"><h2>SOC Portal</h2><div class="nav-links"><a href="/index.html">Dashboard</a><a data-nav="alerts/list.html" href="/alerts/list.html">Alerts</a><a href="#" onclick="SOC.logout()">Logout</a></div></div>
+  <div class="main">
+    <h2>Create Alert</h2>
+    <form id="f" class="panel row">
+      <textarea id="description" class="input" placeholder="Alert description" required style="min-height:96px;flex:1 1 100%"></textarea>
+      <select id="severity" class="select" required><option value="">Severity</option><option>Low</option><option>Medium</option><option>High</option><option>Critical</option></select>
+      <button class="btn btn-primary" type="submit">Create</button>
+      <div id="m" class="small"></div>
+    </form>
+  </div>
+  <script src="/shared/app.js"></script>
+  <script>
+    SOC.requireAuth();
+    document.getElementById('f').addEventListener('submit', async (e)=>{
+      e.preventDefault(); const m=document.getElementById('m'); m.textContent='';
+      const description=document.getElementById('description').value.trim();
+      const severity=document.getElementById('severity').value;
+      const created_by=Number((SOC.state.user||{}).user_id);
+      if(!description||!severity||!created_by){m.textContent='All fields are required';return;}
+      try{ await SOC.api.createAlert({description,severity,created_by}); SOC.showToast('Alert created','success'); location.href='/alerts/list.html'; }
+      catch(ex){ m.textContent=ex.message; SOC.showToast(ex.message,'error'); }
+    });
+  </script>
+</body>
+</html>
