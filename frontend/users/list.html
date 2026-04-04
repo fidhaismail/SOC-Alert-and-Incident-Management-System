@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Users - SOC Portal</title><link rel="stylesheet" href="../shared/common.css" /></head>
+<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Users - SOC Portal</title><link rel="stylesheet" href="/shared/common.css" /></head>
 <body>
-<div class="navbar"><h2>SOC Portal</h2><div class="nav-links"><a href="index.html">Dashboard</a><a data-nav="users/list.html" href="users/list.html">Users</a><a href="#" onclick="SOC.logout()">Logout</a></div></div>
+<div class="navbar"><h2>SOC Portal</h2><div class="nav-links"><a href="/index.html">Dashboard</a><a data-nav="users/list.html" href="/users/list.html">Users</a><a href="#" onclick="SOC.logout()">Logout</a></div></div>
 <div class="main">
   <h2>User Management</h2>
   <form id="f" class="panel row"><input id="user_name" class="input" placeholder="Name" required /><input id="email" class="input" type="email" placeholder="Email" required /><input id="password" class="input" type="password" placeholder="Password" required /><select id="role" class="select" required><option value="">Role</option><option>Analyst</option><option>Manager</option><option>Administrator</option></select><button class="btn btn-primary" type="submit">Create User</button></form>
   <div class="panel table-wrap"><table class="table"><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr></thead><tbody id="tb"></tbody></table></div>
 </div>
-<script src="../shared/app.js"></script>
+<script src="/shared/app.js"></script>
 <script>
 SOC.requireAuth(); SOC.requireRole(['Administrator']); SOC.setActiveNav();
 let all=[];

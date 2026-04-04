@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require("cors");
+const path = require("path");
 const app = express();
 
 app.use(cors());
@@ -26,5 +27,12 @@ app.use('/api/v1', alertRoutes);
 app.use('/api/v1', incidentRoutes);
 app.use('/assets', assetRoutes);
 app.use('/responses', responseRoutes);
+
+const frontendPath = path.resolve(__dirname, "../../frontend");
+app.use(express.static(frontendPath));
+
+app.get("*", (req, res) => {
+  res.sendFile(path.join(frontendPath, "login.html"));
+});
 
 module.exports = app;
