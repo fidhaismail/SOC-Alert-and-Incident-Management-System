@@ -231,7 +231,6 @@ soc-alert-system/
 │   ├── SDDD.pdf
 │   └── user_manual.pdf
 │
-├── .env
 └── README.md
 ```
 ## Installation

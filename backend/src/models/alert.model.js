@@ -29,6 +29,5 @@ exports.assignIncidentToAlert = async (alert_id,incident_id) => {
         WHERE alert_id = $2
         `;
     const result = await db.query(query,[incident_id,alert_id]);
-    console.log("ROWS UPDATED:", result.rowCount);
 };
 

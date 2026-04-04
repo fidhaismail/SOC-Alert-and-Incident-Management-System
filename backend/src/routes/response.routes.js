@@ -17,21 +17,21 @@ router.get("/", async (req, res) => {
 // POST create response action
 router.post("/", async (req, res) => {
   try {
-    const { action_id, incident_id, action_type, action_description } = req.body;
+    const { incident_id, action_type, action_description } = req.body;
 
-    if (!action_id || !incident_id || !action_type || !action_description) {
+    if (!incident_id || !action_type || !action_description) {
       return res.status(400).json({
-        error: "action_id, incident_id, action_type, and action_description are required",
+        error: "incident_id, action_type, and action_description are required",
       });
     }
 
     const query = `
-      INSERT INTO response_action (action_id, incident_id, action_type, action_description)
-      VALUES ($1, $2, $3, $4)
+      INSERT INTO response_action (incident_id, action_type, action_description)
+      VALUES ($1, $2, $3)
       RETURNING *;
     `;
 
-    const values = [action_id, incident_id, action_type, action_description];
+    const values = [incident_id, action_type, action_description];
     const result = await pool.query(query, values);
 
     res.status(201).json(result.rows[0]);

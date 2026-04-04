@@ -2,10 +2,10 @@ const express = require("express");
 const router = express.Router();
 const pool = require("../config/db");
 
-// GET all assets
+// GET all asset
 router.get("/", async (req, res) => {
   try {
-    const result = await pool.query("SELECT * FROM assets ORDER BY asset_id");
+    const result = await pool.query("SELECT * FROM asset ORDER BY asset_id");
     res.json(result.rows);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -22,7 +22,7 @@ router.post("/", async (req, res) => {
     }
 
     const query = `
-      INSERT INTO assets (asset_id, asset_name, asset_type, ip_address, criticality)
+      INSERT INTO asset (asset_id, asset_name, asset_type, ip_address, criticality)
       VALUES ($1, $2, $3, $4, $5)
       RETURNING *;
     `;

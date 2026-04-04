@@ -11,7 +11,6 @@ exports.insertIncident = async (incident) => {
         incident.title, incident.incident_status,incident.priority, incident.timestamp];
 
    const result = await db.query(query,values);   
-console.log("VALUES SENT:", values);
    return result.rows[0];
 };
 

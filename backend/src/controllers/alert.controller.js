@@ -1,7 +1,6 @@
 const alertService = require('../services/alert.service');
 
 exports.createAlert = async (req, res) => {
-console.log("Controller hit");
     try {
         const alert = await alertService.createAlert(req.body);
 

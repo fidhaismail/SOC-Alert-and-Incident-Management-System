@@ -30,7 +30,7 @@ exports.assignAnalystToIncident = async (req,res) => {
         
         if(!incident)
             return res.status(404).json({
-                message: "Alert not found"
+                message: "Incident not found"
             });
             
         const resp= await incidentService.assignAnalystToIncident(incident_id,analyst_id,manager_id);

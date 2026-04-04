@@ -3,7 +3,7 @@ const pool = require('../config/db');
 // Create Asset
 const createAsset = async (asset_id, asset_name, asset_type, ip_address, criticality) => {
   const query = `
-    INSERT INTO assets (asset_id, asset_name, asset_type, ip_address, criticality)
+    INSERT INTO asset (asset_id, asset_name, asset_type, ip_address, criticality)
     VALUES ($1, $2, $3, $4, $5)
     RETURNING *;
   `;
@@ -14,14 +14,14 @@ const createAsset = async (asset_id, asset_name, asset_type, ip_address, critica
 
 // Get All Assets
 const getAllAssets = async () => {
-  const result = await pool.query('SELECT * FROM assets ORDER BY asset_id;');
+  const result = await pool.query('SELECT * FROM asset ORDER BY asset_id;');
   return result.rows;
 };
 
 // Get Asset By ID
 const getAssetById = async (assetId) => {
   const result = await pool.query(
-    'SELECT * FROM assets WHERE asset_id = $1;',
+    'SELECT * FROM asset WHERE asset_id = $1;',
     [assetId]
   );
   return result.rows[0];
@@ -30,7 +30,7 @@ const getAssetById = async (assetId) => {
 // Update Asset
 const updateAsset = async (assetId, asset_name, asset_type, ip_address, criticality) => {
   const query = `
-    UPDATE assets
+    UPDATE asset
     SET asset_name = $1, asset_type = $2, ip_address = $3, criticality = $4
     WHERE asset_id = $5
     RETURNING *;
@@ -43,7 +43,7 @@ const updateAsset = async (assetId, asset_name, asset_type, ip_address, critical
 // Delete Asset
 const deleteAsset = async (assetId) => {
   const result = await pool.query(
-    'DELETE FROM assets WHERE asset_id = $1 RETURNING *;',
+    'DELETE FROM asset WHERE asset_id = $1 RETURNING *;',
     [assetId]
   );
   return result.rows[0];
