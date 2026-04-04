@@ -35,7 +35,7 @@ exports.assignAnalystToIncident = async (req,res) => {
             
         const resp= await incidentService.assignAnalystToIncident(incident_id,analyst_id,manager_id);
         res.status(201).json({
-            message: "Analyst assigned succesfully",
+            message: "Analyst assigned successfully",
             data: resp
         });
      }

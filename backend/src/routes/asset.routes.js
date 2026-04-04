@@ -15,19 +15,19 @@ router.get("/", async (req, res) => {
 // POST create a new asset
 router.post("/", async (req, res) => {
   try {
-    const { asset_id, asset_name, asset_type, ip_address, criticality } = req.body;
+    const { asset_name, asset_type, ip_address, criticality } = req.body;
 
-    if (!asset_id || !asset_name || !asset_type || !criticality) {
-      return res.status(400).json({ error: "asset_id, asset_name, asset_type, and criticality are required" });
+    if (!asset_name || !asset_type || !criticality) {
+      return res.status(400).json({ error: "asset_name, asset_type, and criticality are required" });
     }
 
     const query = `
-      INSERT INTO asset (asset_id, asset_name, asset_type, ip_address, criticality)
-      VALUES ($1, $2, $3, $4, $5)
+      INSERT INTO asset (asset_name, asset_type, ip_address, criticality)
+      VALUES ($1, $2, $3, $4)
       RETURNING *;
     `;
 
-    const values = [asset_id, asset_name, asset_type, ip_address, criticality];
+    const values = [asset_name, asset_type, ip_address, criticality];
     const result = await pool.query(query, values);
 
     res.status(201).json(result.rows[0]);

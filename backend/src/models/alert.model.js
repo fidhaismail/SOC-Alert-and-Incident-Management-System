@@ -17,7 +17,7 @@ exports.insertAlert = async (alert) => {
 
 exports.getAlertById = async (id) => {
     const result = await db.query(
-    'SELECT * FROM ALERT WHERE alert_id = $1',[id]
+    'SELECT * FROM alert WHERE alert_id = $1',[id]
     );
     return result.rows.length ? result.rows[0]: null;
 };
