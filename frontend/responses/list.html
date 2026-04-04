@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Responses - SOC Portal</title><link rel="stylesheet" href="/shared/common.css" /></head>
+<body>
+<div class="navbar"><h2>SOC Portal</h2><div class="nav-links"><a href="/index.html">Dashboard</a><a href="/incidents/list.html">Incidents</a><a data-nav="responses/list.html" href="/responses/list.html">Responses</a><a href="#" onclick="SOC.logout()">Logout</a></div></div>
+<div class="main">
+  <h2>Response Actions</h2>
+  <form id="f" class="panel row"><input id="incident" class="input" type="number" min="1" placeholder="Incident ID" required /><input id="type" class="input" placeholder="Action type" required /><input id="desc" class="input" placeholder="Action description" required /><button class="btn btn-primary" type="submit">Add Action</button></form>
+  <div class="panel row"><input id="filterIncident" class="input" type="number" min="1" placeholder="Filter by incident id" /></div>
+  <div class="panel table-wrap"><table class="table"><thead><tr><th>ID</th><th>Incident</th><th>Type</th><th>Description</th><th>Timestamp</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div>
+<script src="/shared/app.js"></script>
+<script>
+SOC.requireAuth(); SOC.setActiveNav();
+let all=[];
+function render(){ const iid=document.getElementById('filterIncident').value.trim(); const data=iid?all.filter(r=>String(r.incident_id)===iid):all; document.getElementById('tb').innerHTML=data.length?data.map(r=>`<tr><td>${r.action_id}</td><td>${r.incident_id}</td><td>${SOC.esc(r.action_type)}</td><td>${SOC.esc(r.action_description)}</td><td>${SOC.esc(r.action_timestamp||'-')}</td></tr>`).join(''):'<tr><td colspan="5" class="muted">No response actions found</td></tr>'; }
+async function load(){ try{ all=await SOC.api.getResponses(); render(); }catch(e){ document.getElementById('tb').innerHTML=`<tr><td colspan='5'>${SOC.esc(e.message)}</td></tr>`; } }
+document.getElementById('f').addEventListener('submit', async (e)=>{ e.preventDefault(); const incident_id=Number(incident.value), action_type=type.value.trim(), action_description=desc.value.trim(); if(!incident_id||!action_type||!action_description){SOC.showToast('All fields required','error');return;} try{ await SOC.api.createResponse({incident_id,action_type,action_description}); SOC.showToast('Action added','success'); e.target.reset(); load(); }catch(ex){ SOC.showToast(ex.message,'error'); } });
+document.getElementById('filterIncident').addEventListener('input',render); load();
+</script>
+</body></html>

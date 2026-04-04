@@ -58,4 +58,22 @@ router.post("/link-incident", async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+
+// GET assets linked to an incident
+router.get("/incident/:incidentId", async (req, res) => {
+  try {
+    const { incidentId } = req.params;
+    const result = await pool.query(
+      `SELECT a.* 
+       FROM incident_asset ia
+       JOIN asset a ON a.asset_id = ia.asset_id
+       WHERE ia.incident_id = $1
+       ORDER BY a.asset_id`,
+      [incidentId]
+    );
+    res.json(result.rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 module.exports = router;

@@ -37,6 +37,10 @@ exports.getAlertById = async (id) => {
     return alert;
 };
 
+exports.listAlerts = async () => {
+    return alertModel.listAlerts();
+};
+
 exports.assignIncidentToAlert = async (alert_id, incident_id) => {
     const alert = await alertModel.getAlertById(alert_id);
     if (!alert) {

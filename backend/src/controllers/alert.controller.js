@@ -31,6 +31,20 @@ exports.getAlertById = async(req, res) => {
     }
 };
 
+exports.listAlerts = async (req, res) => {
+    try {
+        const alerts = await alertService.listAlerts();
+        res.status(200).json({
+            message: "Alerts fetched successfully",
+            data: alerts
+        });
+    } catch (err) {
+        res.status(500).json({
+            message: err.message
+        });
+    }
+};
+
 exports.assignIncidentToAlert = async (req, res) => {
     try {
         const { alert_id, incident_id } = req.body;
@@ -53,4 +67,3 @@ exports.assignIncidentToAlert = async (req, res) => {
         });
     }
 };
-

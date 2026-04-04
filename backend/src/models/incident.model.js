@@ -21,6 +21,16 @@ exports.getIncidentById = async (id) => {
     return result.rows.length ? result.rows[0]: null;
 };
 
+exports.listIncidents = async () => {
+    const result = await db.query(
+        `SELECT i.*, u.user_name AS assigned_analyst_name
+         FROM incident i
+         LEFT JOIN app_user u ON i.assigned_analyst_id = u.user_id
+         ORDER BY i.timestamp DESC`
+    );
+    return result.rows;
+};
+
 exports.assignAnalystToIncident = async (incident_id,analyst_id) => {
     const query= `
         UPDATE incident

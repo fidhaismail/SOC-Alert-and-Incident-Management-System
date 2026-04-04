@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Users - SOC Portal</title><link rel="stylesheet" href="/shared/common.css" /></head>
+<body>
+<div class="navbar"><h2>SOC Portal</h2><div class="nav-links"><a href="/index.html">Dashboard</a><a data-nav="users/list.html" href="/users/list.html">Users</a><a href="#" onclick="SOC.logout()">Logout</a></div></div>
+<div class="main">
+  <h2>User Management</h2>
+  <form id="f" class="panel row"><input id="user_name" class="input" placeholder="Name" required /><input id="email" class="input" type="email" placeholder="Email" required /><input id="password" class="input" type="password" placeholder="Password" required /><select id="role" class="select" required><option value="">Role</option><option>Analyst</option><option>Manager</option><option>Administrator</option></select><button class="btn btn-primary" type="submit">Create User</button></form>
+  <div class="panel table-wrap"><table class="table"><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div>
+<script src="/shared/app.js"></script>
+<script>
+SOC.requireAuth(); if(!SOC.requireRole(['Administrator'])){} SOC.setActiveNav();
+let all=[];
+function render(){ document.getElementById('tb').innerHTML=all.length?all.map(u=>`<tr><td>${u.user_id}</td><td>${SOC.esc(u.user_name)}</td><td>${SOC.esc(u.email)}</td><td>${SOC.esc(u.role)}</td><td><button class='btn btn-danger' onclick='delUser(${u.user_id})'>Delete</button></td></tr>`).join(''):'<tr><td colspan="5" class="muted">No users found</td></tr>'; }
+async function load(){ try{ all=await SOC.api.getUsers(); render(); }catch(e){ document.getElementById('tb').innerHTML=`<tr><td colspan='5'>${SOC.esc(e.message)}</td></tr>`; } }
+async function delUser(id){ if(!confirm('Delete user?')) return; try{ await SOC.api.deleteUser(id); SOC.showToast('User deleted','success'); load(); }catch(e){ SOC.showToast(e.message,'error'); } }
+document.getElementById('f').addEventListener('submit', async (e)=>{ e.preventDefault(); const payload={user_name:user_name.value.trim(),email:email.value.trim(),password:password.value,role:role.value}; if(!payload.user_name||!payload.email||!payload.password||!payload.role){SOC.showToast('All fields required','error');return;} try{ await SOC.api.createUser(payload); SOC.showToast('User created','success'); e.target.reset(); load(); }catch(ex){ SOC.showToast(ex.message,'error'); } });
+window.delUser=delUser; load();
+</script>
+</body></html>

@@ -1,86 +1,33 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>Login</title>
-<style>
-body {
-    font-family: 'Segoe UI';
-    background: linear-gradient(135deg,#1e3c72,#2a5298);
-    height:100vh;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-}
-
-.box {
-    background:white;
-    padding:30px;
-    border-radius:10px;
-    width:300px;
-    text-align:center;
-}
-
-input {
-    width:100%;
-    padding:10px;
-    margin:10px 0;
-}
-
-button {
-    width:100%;
-    padding:10px;
-    background:#1e3c72;
-    color:white;
-    border:none;
-}
-
-.error { color:red; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - SOC Portal</title>
+  <link rel="stylesheet" href="/shared/common.css" />
 </head>
-
-<body>
-
-<div class="box">
-    <h2>SOC Login</h2>
-
-    <form id="loginForm">
-        <input type="text" id="email" placeholder="Email" required>
-        <input type="password" id="password" placeholder="Password" required>
-        <button>Login</button>
-        <div id="error" class="error"></div>
+<body style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1e3c72,#2a5298)">
+  <div class="panel" style="width:min(360px,95vw)">
+    <h2 class="form-title">SOC Login</h2>
+    <form id="loginForm" class="row" style="flex-direction:column">
+      <input id="email" class="input" type="email" required placeholder="Email" />
+      <input id="password" class="input" type="password" required placeholder="Password" />
+      <button class="btn btn-primary" type="submit">Login</button>
+      <div id="err" class="small" style="color:#dc2626"></div>
     </form>
-</div>
-
-<script>
-document.getElementById('loginForm').addEventListener('submit', async function(e){
-    e.preventDefault();
-
-    const email = document.getElementById('email').value;
-    const password = document.getElementById('password').value;
-    const errorEl = document.getElementById('error');
-    errorEl.innerText = '';
-
-    try {
-        const response = await fetch('http://localhost:4000/auth/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password })
-        });
-
-        const data = await response.json();
-        if (!response.ok || !data.token) {
-            errorEl.innerText = data.message || 'Invalid credentials';
-            return;
-        }
-
-        localStorage.setItem('token', data.token);
-        localStorage.setItem('loggedIn', 'true');
-        window.location.href = 'index.html';
-    } catch (err) {
-        errorEl.innerText = 'Unable to login. Please try again.';
-    }
-});
-</script>
-
+  </div>
+  <script src="/shared/app.js"></script>
+  <script>
+    if(localStorage.getItem('token')) location.href='/index.html';
+    document.getElementById('loginForm').addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const err=document.getElementById('err'); err.textContent='';
+      const email=document.getElementById('email').value.trim();
+      const password=document.getElementById('password').value;
+      if(!email||!password){err.textContent='Email and password are required';return;}
+      try{ await SOC.api.login(email,password); SOC.showToast('Login successful','success'); location.href='/index.html'; }
+      catch(ex){ err.textContent=ex.message||'Login failed'; }
+    });
+  </script>
 </body>
 </html>

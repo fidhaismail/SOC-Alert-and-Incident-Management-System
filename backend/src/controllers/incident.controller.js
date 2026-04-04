@@ -23,6 +23,34 @@ exports.convertAlert = async (req, res) => {
     }
 };
 
+exports.listIncidents = async (req, res) => {
+    try {
+        const incidents = await incidentService.listIncidents();
+        res.status(200).json({
+            message: "Incidents fetched successfully",
+            data: incidents
+        });
+    } catch (err) {
+        res.status(500).json({
+            message: err.message
+        });
+    }
+};
+
+exports.getIncidentById = async (req, res) => {
+    try {
+        const incident = await incidentService.getIncidentById(req.params.id);
+        res.status(200).json({
+            message: "Incident fetched successfully",
+            data: incident
+        });
+    } catch (err) {
+        res.status(404).json({
+            message: err.message
+        });
+    }
+};
+
 exports.assignAnalystToIncident = async (req,res) => {
     try {
         const {incident_id,analyst_id,manager_id}= req.body;
