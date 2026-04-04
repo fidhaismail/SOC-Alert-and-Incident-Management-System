@@ -1,0 +1,47 @@
+const incidentService = require('../services/incident.service');
+
+exports.convertAlert = async (req, res) => {
+    try {
+        const alert_id = req.params.id;
+
+        const incident = await incidentService.convertAlertToIncident(alert_id);
+
+        res.status(201).json({
+            message: "Incident created successfully",
+            data: incident
+        });
+
+    } catch (err) {
+
+        if (err.message === "Alert not found") {
+            return res.status(404).json({ message: err.message });
+        }
+
+        res.status(400).json({
+            message: err.message
+        });
+    }
+};
+
+exports.assignAnalystToIncident = async (req,res) => {
+    try {
+        const {incident_id,analyst_id,manager_id}= req.body;
+        const incident= await incidentService.getIncidentById(incident_id);
+        
+        if(!incident)
+            return res.status(404).json({
+                message: "Alert not found"
+            });
+            
+        const resp= await incidentService.assignAnalystToIncident(incident_id,analyst_id,manager_id);
+        res.status(201).json({
+            message: "Analyst assigned succesfully",
+            data: resp
+        });
+     }
+     catch(err){
+        res.status(400).json({
+            message:err.message
+        });
+    }
+};
