@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const pool = require("../config/db");
+const { writeLimiter } = require("../middleware/rateLimit.middleware");
 
 // GET all asset
 router.get("/", async (req, res) => {
@@ -13,7 +14,7 @@ router.get("/", async (req, res) => {
 });
 
 // POST create a new asset
-router.post("/", async (req, res) => {
+router.post("/", writeLimiter, async (req, res) => {
   try {
     const { asset_name, asset_type, ip_address, criticality } = req.body;
 
@@ -36,7 +37,7 @@ router.post("/", async (req, res) => {
   }
 });
 // POST link asset to incident
-router.post("/link-incident", async (req, res) => {
+router.post("/link-incident", writeLimiter, async (req, res) => {
   try {
     const { incident_id, asset_id } = req.body;
 

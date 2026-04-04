@@ -45,9 +45,10 @@ exports.getIncidentById = async (req, res) => {
             data: incident
         });
     } catch (err) {
-        res.status(404).json({
-            message: err.message
-        });
+        if (err.message === "Incident not found") {
+            return res.status(404).json({ message: err.message });
+        }
+        res.status(500).json({ message: "Server error" });
     }
 };
 

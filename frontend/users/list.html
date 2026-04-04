@@ -11,10 +11,11 @@
 <script>
 SOC.requireAuth(); if(!SOC.requireRole(['Administrator'])){} SOC.setActiveNav();
 let all=[];
-function render(){ document.getElementById('tb').innerHTML=all.length?all.map(u=>`<tr><td>${u.user_id}</td><td>${SOC.esc(u.user_name)}</td><td>${SOC.esc(u.email)}</td><td>${SOC.esc(u.role)}</td><td><button class='btn btn-danger' onclick='delUser(${u.user_id})'>Delete</button></td></tr>`).join(''):'<tr><td colspan="5" class="muted">No users found</td></tr>'; }
+function render(){ document.getElementById('tb').innerHTML=all.length?all.map(u=>`<tr><td>${u.user_id}</td><td>${SOC.esc(u.user_name)}</td><td>${SOC.esc(u.email)}</td><td>${SOC.esc(u.role)}</td><td><button class='btn btn-danger del-btn' data-user-id='${u.user_id}'>Delete</button></td></tr>`).join(''):'<tr><td colspan="5" class="muted">No users found</td></tr>'; }
 async function load(){ try{ all=await SOC.api.getUsers(); render(); }catch(e){ document.getElementById('tb').innerHTML=`<tr><td colspan='5'>${SOC.esc(e.message)}</td></tr>`; } }
 async function delUser(id){ if(!confirm('Delete user?')) return; try{ await SOC.api.deleteUser(id); SOC.showToast('User deleted','success'); load(); }catch(e){ SOC.showToast(e.message,'error'); } }
 document.getElementById('f').addEventListener('submit', async (e)=>{ e.preventDefault(); const payload={user_name:user_name.value.trim(),email:email.value.trim(),password:password.value,role:role.value}; if(!payload.user_name||!payload.email||!payload.password||!payload.role){SOC.showToast('All fields required','error');return;} try{ await SOC.api.createUser(payload); SOC.showToast('User created','success'); e.target.reset(); load(); }catch(ex){ SOC.showToast(ex.message,'error'); } });
-window.delUser=delUser; load();
+document.getElementById('tb').addEventListener('click',(e)=>{ const btn=e.target.closest('.del-btn'); if(!btn) return; const id=Number(btn.getAttribute('data-user-id')); if(id) delUser(id); });
+load();
 </script>
 </body></html>

@@ -24,7 +24,8 @@
       const err=document.getElementById('err'); err.textContent='';
       const email=document.getElementById('email').value.trim();
       const password=document.getElementById('password').value;
-      if(!email||!password){err.textContent='Email and password are required';return;}
+      if(!email){err.textContent='Email is required';return;}
+      if(!password){err.textContent='Password is required';return;}
       try{ await SOC.api.login(email,password); SOC.showToast('Login successful','success'); location.href='/index.html'; }
       catch(ex){ err.textContent=ex.message||'Login failed'; }
     });
