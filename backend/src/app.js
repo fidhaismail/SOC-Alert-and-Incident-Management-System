@@ -1,5 +1,7 @@
 const express = require('express');
 const cors = require("cors");
+const path = require("path");
+const { readLimiter } = require("./middleware/rateLimit.middleware");
 const app = express();
 
 app.use(cors());
@@ -26,5 +28,16 @@ app.use('/api/v1', alertRoutes);
 app.use('/api/v1', incidentRoutes);
 app.use('/assets', assetRoutes);
 app.use('/responses', responseRoutes);
+
+const frontendPath = path.resolve(__dirname, "../../frontend");
+const apiPrefixes = ["/auth", "/test", "/api", "/assets", "/responses"];
+app.use(express.static(frontendPath));
+
+app.get(/.*/, readLimiter, (req, res, next) => {
+  if (apiPrefixes.some((prefix) => req.path.startsWith(prefix))) {
+    return next();
+  }
+  res.sendFile("login.html", { root: frontendPath });
+});
 
 module.exports = app;
