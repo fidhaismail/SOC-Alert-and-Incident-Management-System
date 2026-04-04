@@ -1,20 +1,21 @@
 (function(){
-  const API_BASE=((location.protocol==='http:'||location.protocol==='https:')?`${location.protocol}//${location.hostname}:4000`:'http://127.0.0.1:4000');
+  const conf = window.__SOC_CONFIG__ || {};
+  const API_BASE=conf.apiBaseUrl||((location.protocol==='http:'||location.protocol==='https:')?`${location.protocol}//${location.hostname}:4000`:'http://127.0.0.1:4000');
   const state={user:readUser(),token:localStorage.getItem('token')||'',perPage:8};
 
   function readUser(){ try{return JSON.parse(localStorage.getItem('user')||'null')}catch{return null} }
   function setUser(u){ localStorage.setItem('user',JSON.stringify(u)); state.user=u; }
-  function clearSession(){ localStorage.removeItem('token');localStorage.removeItem('loggedIn');localStorage.removeItem('user');state.user=null;state.token=''; }
-  function requireAuth(){ if(!localStorage.getItem('token')&&!localStorage.getItem('loggedIn')) location.href='/login.html'; }
+  function clearSession(){ localStorage.removeItem('token');localStorage.removeItem('user');state.user=null;state.token=''; }
+  function requireAuth(){ if(!localStorage.getItem('token')) location.href='/login.html'; }
   function requireRole(roles){ const u=state.user; if(!u||!roles.includes(u.role)){ showToast('Access denied for your role','error'); location.href='/index.html'; return false;} return true; }
   function authHeaders(){ const t=localStorage.getItem('token'); return t?{Authorization:t}:{ }; }
   async function request(path,opt={}){ const headers=Object.assign({'Content-Type':'application/json'},authHeaders(),opt.headers||{}); const res=await fetch(API_BASE+path,Object.assign({},opt,{headers})); let data=null; try{data=await res.json()}catch{} if(res.status===401){ const reason=(data&& (data.message||data.error))||'Unauthorized'; clearSession(); location.href='/login.html'; throw new Error(reason); } if(!res.ok) throw new Error((data&& (data.message||data.error))||`HTTP ${res.status}`); return data; }
 
-  async function login(email,password){ const data=await request('/auth/login',{method:'POST',body:JSON.stringify({email,password})}); localStorage.setItem('token',data.token);localStorage.setItem('loggedIn','true'); state.token=data.token; const payload=parseJwt(data.token)||{}; setUser({user_id:payload.user_id,role:payload.role}); return data; }
+  async function login(email,password){ const data=await request('/auth/login',{method:'POST',body:JSON.stringify({email,password})}); localStorage.setItem('token',data.token); state.token=data.token; const payload=parseJwt(data.token)||{}; setUser({user_id:payload.user_id,role:payload.role}); return data; }
   function logout(){ clearSession(); location.href='/login.html'; }
 
   function parseJwt(token){ try{const b=token.split('.')[1]; return JSON.parse(atob(b.replace(/-/g,'+').replace(/_/g,'/')));}catch{return null;} }
-  function esc(s){ return String(s??'').replace(/[&<>'"]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m])); }
+  function esc(s){ return String(s??'').replace(/[&<>'"/]/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;","/":"&#x2F;"}[m])); }
   function showToast(msg,type='info'){ const wrap=document.getElementById('toastWrap')||(()=>{const d=document.createElement('div');d.id='toastWrap';d.className='toast-wrap';document.body.appendChild(d);return d;})(); const t=document.createElement('div'); t.className='toast '+type; t.textContent=msg; wrap.appendChild(t); setTimeout(()=>t.remove(),3000); }
   function paginate(items,page,perPage){ const total=Math.max(1,Math.ceil(items.length/perPage)); const p=Math.min(total,Math.max(1,page)); const start=(p-1)*perPage; return {page:p,total,items:items.slice(start,start+perPage)}; }
   function setActiveNav(){ const p=location.pathname.split('/').slice(-2).join('/'); document.querySelectorAll('[data-nav]').forEach(a=>{ if(p.endsWith(a.getAttribute('data-nav'))) a.classList.add('active'); }); }

@@ -40,8 +40,8 @@
           <td><span class="badge status-${SOC.esc(a.status)}">${SOC.esc(a.status)}</span></td>
           <td>${a.incident_id?`#${a.incident_id}`:'-'}</td>
           <td>
-            <button class="btn btn-warn" onclick="convertAlert(${a.alert_id})">Escalate</button>
-            <button class="btn btn-secondary" onclick="prefillLink(${a.alert_id})">Link</button>
+            <button class="btn btn-warn esc-btn" data-alert-id="${SOC.esc(a.alert_id)}">Escalate</button>
+            <button class="btn btn-secondary link-prefill-btn" data-alert-id="${SOC.esc(a.alert_id)}">Link</button>
           </td>
         </tr>`).join('');
       }
@@ -55,10 +55,11 @@
     document.getElementById('q').addEventListener('input',()=>{page=1;render();});
     document.getElementById('sev').addEventListener('change',()=>{page=1;render();});
     document.getElementById('st').addEventListener('change',()=>{page=1;render();});
+    document.getElementById('tb').addEventListener('click',(e)=>{ const escBtn=e.target.closest('.esc-btn'); if(escBtn){ const id=Number(escBtn.getAttribute('data-alert-id')); if(id) convertAlert(id); return; } const lpBtn=e.target.closest('.link-prefill-btn'); if(lpBtn){ const id=Number(lpBtn.getAttribute('data-alert-id')); if(id) prefillLink(id); } });
     document.getElementById('prev').addEventListener('click',()=>{page--;render();});
     document.getElementById('next').addEventListener('click',()=>{page++;render();});
     document.getElementById('linkBtn').addEventListener('click',doLink);
-    window.convertAlert=convertAlert; window.prefillLink=prefillLink; load();
+    load();
   </script>
 </body>
 </html>

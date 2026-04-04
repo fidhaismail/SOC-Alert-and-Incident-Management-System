@@ -50,7 +50,7 @@
         <td><span class='badge sev-${SOC.esc(i.priority)}'>${SOC.esc(i.priority)}</span></td>
         <td><span class='badge status-${SOC.esc(i.incident_status)}'>${SOC.esc(i.incident_status)}</span></td>
         <td>${SOC.esc(i.assigned_analyst_name||'-')}</td>
-        <td><button class='btn btn-secondary' onclick='viewIncident(${i.incident_id})'>View</button></td>
+        <td><button class='btn btn-secondary view-btn' data-incident-id='${SOC.esc(i.incident_id)}'>View</button></td>
       </tr>`).join('') : '<tr><td colspan="6" class="muted">No incidents found</td></tr>';
       document.getElementById('pg').textContent=`Page ${p.page}/${p.total}`;
       document.getElementById('prev').disabled=p.page<=1; document.getElementById('next').disabled=p.page>=p.total;
@@ -63,7 +63,7 @@
         const [inc,resp,as]=await Promise.all([SOC.api.getIncident(id),SOC.api.getResponsesByIncident(id),SOC.api.getAssetsByIncident(id)]);
         document.getElementById('detail').innerHTML=`
           <div><b>#${inc.incident_id}</b> ${SOC.esc(inc.title)}</div>
-          <div class='muted small'>Status: ${SOC.esc(inc.incident_status)} | Priority: ${SOC.esc(inc.priority)} | Assigned: ${SOC.esc(inc.assigned_analyst_id||'-')}</div>
+          <div class='muted small'>Status: ${SOC.esc(inc.incident_status)} | Priority: ${SOC.esc(inc.priority)} | Assigned: ${SOC.esc(inc.assigned_analyst_name||inc.assigned_analyst_id||'-')}</div>
           <div style='margin-top:8px'><b>Assets:</b> ${as.length?as.map(x=>SOC.esc(x.asset_name)).join(', '):'None'}</div>
           <div style='margin-top:8px'><b>Response Timeline:</b>${resp.length?resp.map(r=>`<div class='small'>- [${SOC.esc(r.action_type)}] ${SOC.esc(r.action_description)}</div>`).join(''):' <span class="muted">No actions</span>'}</div>`;
       }catch(e){document.getElementById('detail').textContent=e.message;}
@@ -89,9 +89,10 @@
       catch(e){ SOC.showToast(e.message,'error'); }
     });
     ['q','pri','st'].forEach(id=>document.getElementById(id).addEventListener(id==='q'?'input':'change',()=>{page=1;render();}));
+    document.getElementById('tb').addEventListener('click',(e)=>{ const btn=e.target.closest('.view-btn'); if(!btn) return; const id=Number(btn.getAttribute('data-incident-id')); if(id) viewIncident(id); });
     document.getElementById('prev').addEventListener('click',()=>{page--;render();});
     document.getElementById('next').addEventListener('click',()=>{page++;render();});
-    window.viewIncident=viewIncident; load();
+    load();
   </script>
 </body>
 </html>
