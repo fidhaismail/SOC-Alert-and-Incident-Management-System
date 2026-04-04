@@ -24,7 +24,7 @@ CREATE TABLE alert (
     alert_timestamp TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     created_by INT NOT NULL,
     incident_id INT,
-    FOREIGN KEY (incident_id) REFERENCES incident(incident_id) ON DELETE SET NULL
+    FOREIGN KEY (incident_id) REFERENCES incident(incident_id) ON DELETE SET NULL,
     FOREIGN KEY (created_by) REFERENCES app_user(user_id) ON DELETE CASCADE
 );
 
@@ -55,7 +55,7 @@ CREATE TABLE response_action (
 
 CREATE TABLE log_entry (
     log_id SERIAL PRIMARY KEY,
-    incident_id INT NOT NULL,
+    incident_id INT NULL,
     user_id INT NOT NULL,
     action_type VARCHAR(100) NOT NULL,
     timestamp TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

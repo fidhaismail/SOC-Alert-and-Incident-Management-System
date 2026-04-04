@@ -1,5 +1,4 @@
 const db = require('../config/db');
-
 exports.insertIncident = async (incident) => {
     const query = `
         INSERT INTO incident
@@ -10,8 +9,9 @@ exports.insertIncident = async (incident) => {
         
     const values = [
         incident.title, incident.incident_status,incident.priority, incident.timestamp];
-   
-   const result = await db.query(query,values);
+
+   const result = await db.query(query,values);   
+console.log("VALUES SENT:", values);
    return result.rows[0];
 };
 
@@ -22,3 +22,11 @@ exports.getIncidentById = async (id) => {
     return result.rows.length ? result.rows[0]: null;
 };
 
+exports.assignAnalystToIncident = async (incident_id,analyst_id) => {
+    const query= `
+        UPDATE incident
+        SET assigned_analyst_id = $1
+        WHERE incident_id = $2
+        `;
+    const result = await db.query(query,[analyst_id,incident_id]);
+};

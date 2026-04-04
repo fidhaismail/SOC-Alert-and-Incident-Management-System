@@ -1,6 +1,7 @@
 const alertService = require('../services/alert.service');
 
 exports.createAlert = async (req, res) => {
+console.log("Controller hit");
     try {
         const alert = await alertService.createAlert(req.body);
 
@@ -40,7 +41,7 @@ exports.assignIncidentToAlert = async (req, res) => {
             message: "alert_id and incident_id required"
          });
         }
-        
+
         await alertService.assignIncidentToAlert(alert_id, incident_id);
     
         res.status(200).json({
@@ -53,3 +54,4 @@ exports.assignIncidentToAlert = async (req, res) => {
         });
     }
 };
+

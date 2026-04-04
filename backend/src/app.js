@@ -1,10 +1,17 @@
 const express = require('express');
 const app = express();
 
-const alertRoutes = require('./routes/alert.routes');
-const incidentRoutes = require('./routes/incident.routes');
-
+// middleware
 app.use(express.json());
+
+// root route
+app.get('/', (req, res) => {
+    res.send("Server is working");
+});
+
+// routes
+const alertRoutes = require('./routes/alert.route');
+const incidentRoutes = require('./routes/incident.route');
 
 app.use('/api/v1', alertRoutes);
 app.use('/api/v1', incidentRoutes);

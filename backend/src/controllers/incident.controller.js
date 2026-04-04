@@ -22,3 +22,26 @@ exports.convertAlert = async (req, res) => {
         });
     }
 };
+
+exports.assignAnalystToIncident = async (req,res) => {
+    try {
+        const {incident_id,analyst_id,manager_id}= req.body;
+        const incident= await incidentService.getIncidentById(incident_id);
+        
+        if(!incident)
+            return res.status(404).json({
+                message: "Alert not found"
+            });
+            
+        const resp= await incidentService.assignAnalystToIncident(incident_id,analyst_id,manager_id);
+        res.status(201).json({
+            message: "Analyst assigned succesfully",
+            data: resp
+        });
+     }
+     catch(err){
+        res.status(400).json({
+            message:err.message
+        });
+    }
+};
