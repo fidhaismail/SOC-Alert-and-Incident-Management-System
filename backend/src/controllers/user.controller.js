@@ -60,3 +60,32 @@ exports.deleteUser = async (req, res) => {
     res.status(500).json({ message: "Server error" });
   }
 };
+exports.updateUser = async (req, res) => {
+  const { id } = req.params;
+  const { user_name, email, role } = req.body;
+
+  try {
+    const result = await pool.query(
+      `UPDATE app_user 
+       SET user_name = $1, email = $2, role = $3 
+       WHERE user_id = $4 
+       RETURNING user_id, user_name, email, role`,
+      [user_name, email, role, id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    await logEntry(req.user.user_id, null, "UPDATE_USER", "Admin updated user");
+
+    res.json({
+      message: "User updated successfully",
+      user: result.rows[0]
+    });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Server error" });
+  }
+};
