@@ -12,10 +12,61 @@
 <script>
 SOC.requireAuth(); SOC.setActiveNav(); SOC.applyRoleNav();
 let all=[],page=1;
-function filtered(){ const q=document.getElementById('q').value.toLowerCase().trim(), c=document.getElementById('c').value; return all.filter(a=>(!q||String(a.asset_id).includes(q)||a.asset_name.toLowerCase().includes(q)||a.asset_type.toLowerCase().includes(q))&&(!c||a.criticality===c)); }
-function render(){ const p=SOC.paginate(filtered(),page,SOC.state.perPage); page=p.page; document.getElementById('tb').innerHTML = p.items.length? p.items.map(a=>`<tr><td>${a.asset_id}</td><td>${SOC.esc(a.asset_name)}</td><td>${SOC.esc(a.asset_type)}</td><td>${SOC.esc(a.ip_address||'-')}</td><td><span class='badge sev-${SOC.esc(a.criticality)}'>${SOC.esc(a.criticality)}</span></td></tr>`).join('') : '<tr><td colspan="5" class="muted">No assets found</td></tr>'; document.getElementById('pg').textContent=`Page ${p.page}/${p.total}`; document.getElementById('prev').disabled=p.page<=1; document.getElementById('next').disabled=p.page>=p.total; }
-async function load(){ try{ all=await SOC.api.getAssets(); render(); }catch(e){ document.getElementById('tb').innerHTML=`<tr><td colspan='5'>${SOC.esc(e.message)}</td></tr>`; } }
-document.getElementById('f').addEventListener('submit', async (e)=>{ e.preventDefault(); if(!SOC.requireRole(['Analyst'])) return; const asset_name=document.getElementById('name').value.trim(),asset_type=document.getElementById('type').value.trim(),ip_address=document.getElementById('ip').value.trim(),criticality=document.getElementById('crit').value; if(!asset_name||!asset_type||!criticality){SOC.showToast('Required fields missing','error');return;} try{ await SOC.api.createAsset({asset_name,asset_type,ip_address,criticality}); SOC.showToast('Asset created','success'); e.target.reset(); load(); }catch(ex){ SOC.showToast(ex.message,'error'); } });
-['q','c'].forEach(id=>document.getElementById(id).addEventListener(id==='q'?'input':'change',()=>{page=1;render();})); document.getElementById('prev').addEventListener('click',()=>{page--;render();}); document.getElementById('next').addEventListener('click',()=>{page++;render();}); load();
+
+function filtered(){
+  const q=document.getElementById('q').value.toLowerCase().trim();
+  const c=document.getElementById('c').value;
+  return all.filter(a=>(!q||String(a.asset_id).includes(q)||a.asset_name.toLowerCase().includes(q)||a.asset_type.toLowerCase().includes(q))&&(!c||a.criticality===c));
+}
+
+function render(){
+  const p=SOC.paginate(filtered(),page,SOC.state.perPage);
+  page=p.page;
+  document.getElementById('tb').innerHTML = p.items.length
+    ? p.items.map(a=>`<tr><td>${a.asset_id}</td><td>${SOC.esc(a.asset_name)}</td><td>${SOC.esc(a.asset_type)}</td><td>${SOC.esc(a.ip_address||'-')}</td><td><span class='badge sev-${SOC.esc(a.criticality)}'>${SOC.esc(a.criticality)}</span></td></tr>`).join('')
+    : '<tr><td colspan="5" class="muted">No assets found</td></tr>';
+  document.getElementById('pg').textContent=`Page ${p.page}/${p.total}`;
+  document.getElementById('prev').disabled=p.page<=1;
+  document.getElementById('next').disabled=p.page>=p.total;
+}
+
+async function load(){
+  try{
+    all=await SOC.api.getAssets();
+    render();
+  }catch(e){
+    document.getElementById('tb').innerHTML=`<tr><td colspan='5'>${SOC.esc(e.message)}</td></tr>`;
+  }
+}
+
+async function handleAssetCreateSubmit(e){
+  e.preventDefault();
+  if(!SOC.requireRole(['Analyst'])) return;
+
+  const asset_name=document.getElementById('name').value.trim();
+  const asset_type=document.getElementById('type').value.trim();
+  const ip_address=document.getElementById('ip').value.trim();
+  const criticality=document.getElementById('crit').value;
+
+  if(!asset_name||!asset_type||!criticality){
+    SOC.showToast('Required fields missing','error');
+    return;
+  }
+
+  try{
+    await SOC.api.createAsset({asset_name,asset_type,ip_address,criticality});
+    SOC.showToast('Asset created','success');
+    e.target.reset();
+    load();
+  }catch(ex){
+    SOC.showToast(ex.message,'error');
+  }
+}
+
+document.getElementById('f').addEventListener('submit', handleAssetCreateSubmit);
+['q','c'].forEach(id=>document.getElementById(id).addEventListener(id==='q'?'input':'change',()=>{page=1;render();}));
+document.getElementById('prev').addEventListener('click',()=>{page--;render();});
+document.getElementById('next').addEventListener('click',()=>{page++;render();});
+load();
 </script>
 </body></html>
