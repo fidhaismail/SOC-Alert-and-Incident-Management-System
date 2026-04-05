@@ -41,10 +41,6 @@ async function load(){
 
 async function handleAssetCreateSubmit(e){
   e.preventDefault();
-  if(!SOC.state.user || SOC.state.user.role!=='Analyst'){
-    SOC.showToast('Insufficient permissions','error');
-    return;
-  }
 
   const asset_name=document.getElementById('name').value.trim();
   const asset_type=document.getElementById('type').value.trim();
