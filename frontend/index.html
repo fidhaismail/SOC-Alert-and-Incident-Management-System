@@ -112,7 +112,11 @@ body {
     </div>
 
 </div>
-
+	<div id="adminPanel" class="card">
+    		<h3>Admin Panel</h3>
+    		<p>ADMINS ONLY!!</p>
+    		<button onclick="alert('Admin action')">Do Admin Action</button>
+    </div>
 <!-- RECENT ACTIVITY -->
 <div class="activity">
     <h3>Recent Activity</h3>
@@ -141,6 +145,12 @@ if(!localStorage.getItem("loggedIn")){
 function logout(){
     localStorage.removeItem("loggedIn");
     window.location.href = "login.html";
+}
+
+const role = localStorage.getItem("role");
+
+if(role !== "admin"){
+    document.getElementById("adminPanel").style.display = "none";
 }
 
 </script>

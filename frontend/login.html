@@ -44,28 +44,44 @@ button {
     <h2>SOC Login</h2>
 
     <form id="loginForm">
-        <input type="text" id="username" placeholder="Username" required>
+       <select id="role" required>
+  	<option value="">Select Role</option>
+  	<option value="admin">Admin</option>
+  	<option value="analyst">Analyst</option>
+  	<option value="manager">Manager</option>
+	</select>
+	 <input type="text" id="username" placeholder="Username" required>
         <input type="password" id="password" placeholder="Password" required>
         <button>Login</button>
         <div id="error" class="error"></div>
     </form>
 </div>
 
+
 <script>
 document.getElementById('loginForm').addEventListener('submit', function(e){
     e.preventDefault();
 
-    let u = document.getElementById('username').value;
-    let p = document.getElementById('password').value;
+    let u = document.getElementById('username').value.trim();
+    let p = document.getElementById('password').value.trim();
+    let r = document.getElementById('role').value;
+		console.log("DEBUG:", u, p, r); 
+    const users = {
+        admin: { password: "soc123", role: "admin" },
+        analyst: { password: "soc123", role: "analyst" },
+        manager: { password: "soc123", role: "manager" }
+    };
 
-    if(u === "admin" && p === "soc123"){
-        localStorage.setItem("loggedIn","true");
+    if(users[u] && users[u].password === p && users[u].role === r){
+        localStorage.setItem("loggedIn", "true");
+        localStorage.setItem("role", r);
         window.location.href = "index.html";
     } else {
         document.getElementById('error').innerText = "Invalid credentials";
     }
 });
 </script>
+
 
 </body>
 </html>
