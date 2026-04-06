@@ -40,7 +40,7 @@
   <script src="/shared/app.js"></script>
   <script>
     SOC.requireAuth(); SOC.setActiveNav(); SOC.applyRoleNav();
-    const canManageAssetsAndResponses = ['Analyst','Administrator'].includes(SOC.state.user?.role);
+    const canManageAssetsAndResponses = SOC.state.user?.role === 'Analyst';
     if(!canManageAssetsAndResponses){
       const linkAssetRow=document.getElementById('linkAssetRow');
       const addResponseRow=document.getElementById('addResponseRow');

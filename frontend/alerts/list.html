@@ -23,7 +23,7 @@
   <script src="/shared/app.js"></script>
   <script>
     SOC.requireAuth(); SOC.setActiveNav();
-    const canConvertAlert=['Analyst','Administrator'].includes(SOC.state.user?.role);
+    const isAnalyst=SOC.state.user?.role==='Analyst';
     let all=[],page=1;
     function filtered(){
       const q=document.getElementById('q').value.toLowerCase().trim();
@@ -47,8 +47,8 @@
           </td>
           <td>${a.incident_id?`#${a.incident_id}`:'-'}</td>
           <td>
-            ${canConvertAlert?`<button class="btn btn-warn esc-btn" data-alert-id="${a.alert_id}">Escalate</button>`:''}
-            <button class="btn btn-secondary link-prefill-btn" data-alert-id="${a.alert_id}">Link</button>
+            ${isAnalyst?`<button class="btn btn-warn esc-btn" data-alert-id="${a.alert_id}">Escalate</button>`:''}
+            ${isAnalyst?`<button class="btn btn-secondary link-prefill-btn" data-alert-id="${a.alert_id}">Link</button>`:''}
           </td>
         </tr>`).join('');
       }
@@ -67,7 +67,12 @@
     document.getElementById('tb').addEventListener('change',(e)=>{ const stSel=e.target.closest('.alert-status-select'); if(!stSel) return; const id=Number(stSel.getAttribute('data-alert-id')); const status=stSel.value; if(id&&status) updateAlertStatus(id,status); });
     document.getElementById('prev').addEventListener('click',()=>{page--;render();});
     document.getElementById('next').addEventListener('click',()=>{page++;render();});
-    document.getElementById('linkBtn').addEventListener('click',doLink);
+    if(isAnalyst){
+      document.getElementById('linkBtn').addEventListener('click',doLink);
+    }else{
+      const linkBtn=document.getElementById('linkBtn');
+      if(linkBtn) linkBtn.classList.add('hidden');
+    }
     load();
   </script>
 </body>
