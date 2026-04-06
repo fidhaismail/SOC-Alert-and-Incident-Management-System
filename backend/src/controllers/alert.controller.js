@@ -58,12 +58,6 @@ exports.assignIncidentToAlert = async (req, res) => {
     try {
         const alert_id = validateId(req.body.alert_id, "alert id");
         const incident_id = validateId(req.body.incident_id, "incident id");
-        
-         if (!alert_id || !incident_id) {
-            return res.status(400).json({
-            message: "alert_id and incident_id required"
-         });
-        }
 
         await alertService.assignIncidentToAlert(alert_id, incident_id, req.user);
     
