@@ -16,16 +16,15 @@ router.post(
   '/alerts/:id/convert',
   writeLimiter,
   auth,
-  (req, res, next) => {
-    const userRole = req.user?.role;
-    if (userRole === "Manager" || userRole === "Administrator") {
-      return res.status(403).json({
-        message: "Access denied: Only analysts can convert alerts to incidents"
-      });
+  role("Analyst", {
+    deniedMessage: (req) => {
+      const userRole = req.user?.role;
+      if (userRole === "Manager" || userRole === "Administrator") {
+        return "Access denied: Only analysts can convert alerts to incidents";
+      }
+      return "Access denied";
     }
-    next();
-  },
-  role("Analyst"),
+  }),
   incidentController.convertAlert
 );
 
