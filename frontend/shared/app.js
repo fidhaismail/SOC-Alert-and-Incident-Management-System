@@ -9,10 +9,26 @@
   function requireAuth(){ if(!localStorage.getItem('token')) location.href='/login.html'; }
   function requireRole(roles){ const u=state.user; if(!u||!roles.includes(u.role)){ showToast('Access denied for your role','error'); location.href='/index.html'; return false;} return true; }
   function authHeaders(){ const t=localStorage.getItem('token'); return t?{Authorization:t}:{ }; }
-  async function request(path,opt={}){ const headers=Object.assign({'Content-Type':'application/json'},authHeaders(),opt.headers||{}); const res=await fetch(API_BASE+path,Object.assign({},opt,{headers})); let data=null; try{data=await res.json()}catch{} if(res.status===401){ const reason=(data&& (data.message||data.error))||'Unauthorized'; clearSession(); location.href='/login.html'; throw new Error(reason); } if(!res.ok) throw new Error((data&& (data.message||data.error))||`HTTP ${res.status}`); return data; }
+  async function request(path,opt={}){
+    const { skipUnauthorizedRedirect=false, ...fetchOptions } = opt;
+    const headers=Object.assign({'Content-Type':'application/json'},authHeaders(),fetchOptions.headers||{});
+    const res=await fetch(API_BASE+path,Object.assign({},fetchOptions,{headers}));
+    let data=null;
+    try{data=await res.json()}catch{}
+    if(res.status===401){
+      const reason=(data&& (data.message||data.error))||'Unauthorized';
+      clearSession();
+      if(!skipUnauthorizedRedirect){
+        location.href='/login.html';
+      }
+      throw new Error(reason);
+    }
+    if(!res.ok) throw new Error((data&& (data.message||data.error))||`HTTP ${res.status}`);
+    return data;
+  }
 
   function roleLanding(role){ const roleRoutes={Administrator:'/users/list.html',Manager:'/incidents/list.html',Analyst:'/alerts/list.html'}; return roleRoutes[role]||'/index.html'; }
-  async function login(email,password){ const data=await request('/auth/login',{method:'POST',body:JSON.stringify({email,password})}); localStorage.setItem('token',data.token); state.token=data.token; const payload=parseJwt(data.token)||{}; setUser({user_id:payload.user_id,role:payload.role}); data.redirectTo=roleLanding(payload.role); return data; }
+  async function login(email,password){ const data=await request('/auth/login',{method:'POST',body:JSON.stringify({email,password}),skipUnauthorizedRedirect:true}); localStorage.setItem('token',data.token); state.token=data.token; const payload=parseJwt(data.token)||{}; setUser({user_id:payload.user_id,role:payload.role}); data.redirectTo=roleLanding(payload.role); return data; }
   function logout(){ clearSession(); location.href='/login.html'; }
 
   function parseJwt(token){ try{const b=token.split('.')[1]; return JSON.parse(atob(b.replace(/-/g,'+').replace(/_/g,'/')));}catch{return null;} }
