@@ -40,7 +40,7 @@ exports.getIncidentById = async (id) => {
 };
 
 exports.listIncidents = async (user = {}) => {
-    const { user_id, role } = user || {};
+    const { user_id, role } = user;
     return incidentModel.listIncidents({ user_id, role });
 };
 

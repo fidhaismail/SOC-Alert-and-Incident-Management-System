@@ -1,4 +1,24 @@
 const db = require('../config/db');
+let hasAssignedAnalystColumnPromise;
+
+const hasAssignedAnalystColumn = async () => {
+    if (!hasAssignedAnalystColumnPromise) {
+        hasAssignedAnalystColumnPromise = db.query(
+            `SELECT EXISTS (
+                SELECT 1
+                FROM information_schema.columns
+                WHERE table_name = 'alert'
+                  AND column_name = 'assigned_analyst_id'
+            ) AS has_assigned_analyst_id`
+        ).then((result) => result.rows[0]?.has_assigned_analyst_id === true)
+         .catch((err) => {
+            hasAssignedAnalystColumnPromise = null;
+            throw err;
+         });
+    }
+
+    return hasAssignedAnalystColumnPromise;
+};
 
 exports.insertAlert = async (alert) => {
     const query = `
@@ -27,21 +47,12 @@ exports.listAlerts = async ({ user_id, role } = {}) => {
     const values = [];
 
     if (role === "Analyst" && user_id) {
-        const columnCheck = await db.query(
-            `SELECT EXISTS (
-                SELECT 1
-                FROM information_schema.columns
-                WHERE table_name = 'alert'
-                  AND column_name = 'assigned_analyst_id'
-            ) AS has_assigned_analyst_id`
-        );
-
-        const hasAssignedAnalystColumn = columnCheck.rows[0]?.has_assigned_analyst_id;
+        const hasDirectAlertAssignment = await hasAssignedAnalystColumn();
         const whereClauses = [];
 
         values.push(user_id);
 
-        if (hasAssignedAnalystColumn) {
+        if (hasDirectAlertAssignment) {
             whereClauses.push('assigned_analyst_id = $1');
         }
 

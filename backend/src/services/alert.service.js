@@ -38,7 +38,7 @@ exports.getAlertById = async (id) => {
 };
 
 exports.listAlerts = async (user = {}) => {
-    const { user_id, role } = user || {};
+    const { user_id, role } = user;
     return alertModel.listAlerts({ user_id, role });
 };
 

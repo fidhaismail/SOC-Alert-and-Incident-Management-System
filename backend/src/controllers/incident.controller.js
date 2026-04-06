@@ -1,24 +1,5 @@
 const incidentService = require('../services/incident.service');
-const jwt = require("jsonwebtoken");
-
-const getRequestUser = (req) => {
-    if (req.user) {
-        return req.user;
-    }
-
-    const token = req.headers?.authorization;
-    const jwtSecret = process.env.JWT_SECRET;
-
-    if (!token || !jwtSecret) {
-        return null;
-    }
-
-    try {
-        return jwt.verify(token, jwtSecret);
-    } catch (err) {
-        return null;
-    }
-};
+const getRequestUser = require('../utils/requestUser');
 
 exports.convertAlert = async (req, res) => {
     try {
