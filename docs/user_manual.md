@@ -52,7 +52,7 @@ After login, you are redirected based on role:
 
 ## 4. Main Modules
 
-## 4.1 Dashboard
+### 4.1 Dashboard
 Path: `/index.html`
 
 Shows:
@@ -64,7 +64,7 @@ Shows:
 
 ---
 
-## 4.2 Alerts
+### 4.2 Alerts
 Paths:
 - List: `/alerts/list.html`
 - Create: `/alerts/create.html`
@@ -98,7 +98,7 @@ From each row, change status using dropdown:
 
 ---
 
-## 4.3 Incidents
+### 4.3 Incidents
 Path: `/incidents/list.html`
 
 ### 4.3.1 Search and Filter
@@ -138,7 +138,7 @@ Change status via dropdown:
 
 ---
 
-## 4.4 Assets
+### 4.4 Assets
 Path: `/assets/list.html`
 
 ### 4.4.1 Add Asset (Analyst)
@@ -156,7 +156,7 @@ Path: `/assets/list.html`
 
 ---
 
-## 4.5 Responses
+### 4.5 Responses
 Path: `/responses/list.html`
 
 ### 4.5.1 Add Response Action (Analyst)
@@ -171,7 +171,7 @@ Path: `/responses/list.html`
 
 ---
 
-## 4.6 User Management (Administrator)
+### 4.6 User Management (Administrator)
 Path: `/users/list.html`
 
 ### 4.6.1 Create User
@@ -237,4 +237,3 @@ Path: `/users/list.html`
 4. Analyst links affected assets.
 5. Analyst logs response actions.
 6. Team tracks progress via dashboard and incident statuses.
-
