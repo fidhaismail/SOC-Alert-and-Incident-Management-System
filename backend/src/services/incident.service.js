@@ -92,7 +92,7 @@ exports.updateIncidentStatus = async (id, status, user = {}) => {
         incident_id: incident.incident_id,
         user_id,
         action_type: "UPDATE_INCIDENT_STATUS",
-        description: `Incident ${id} status changed from ${incident.incident_status} to ${status}`
+        description: `Incident ${incident.incident_id} status changed from ${incident.incident_status} to ${status}`
     });
 
     return updatedIncident;

@@ -89,7 +89,7 @@ exports.updateAlertStatus = async (id, status, user = {}) => {
         incident_id: alert.incident_id || null,
         user_id,
         action_type: "UPDATE_ALERT_STATUS",
-        description: `Alert ${id} status changed from ${alert.status} to ${status}`
+        description: `Alert ${alert.alert_id} status changed from ${alert.status} to ${status}`
     });
 
     return updatedAlert;
