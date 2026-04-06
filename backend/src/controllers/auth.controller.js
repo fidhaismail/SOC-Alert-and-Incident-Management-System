@@ -17,7 +17,7 @@ exports.login = async (req, res) => {
     }
 
     const result = await pool.query(
-      "SELECT * FROM app_user WHERE email = $1",
+      "SELECT * FROM app_user WHERE LOWER(email) = LOWER($1)",
       [email]
     );
 
