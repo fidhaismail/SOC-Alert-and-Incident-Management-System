@@ -63,4 +63,38 @@ exports.assignAnalystToIncident = async (incident_id,analyst_id,manager_id) =>{
     
     return result;
 };
+
+exports.updateIncidentStatus = async (id, status, user = {}) => {
+    const allowedStatuses = ["Open", "In Progress", "Resolved", "Closed"];
+    if (!allowedStatuses.includes(status)) {
+        throw new Error("Invalid incident status");
+    }
+
+    const incident = await incidentModel.getIncidentById(id);
+    if (!incident) {
+        throw new Error("Incident not found");
+    }
+
+    const { user_id, role } = user || {};
+    const effectiveRole = await resolveRole(user_id, role);
+    const isPrivileged = effectiveRole === "Manager" || effectiveRole === "Administrator";
+    const isAllowedAnalyst = effectiveRole === "Analyst"
+        && user_id
+        && Number(incident.assigned_analyst_id) === Number(user_id);
+
+    if (!isPrivileged && !isAllowedAnalyst) {
+        throw new Error("Unauthorized to update this incident status");
+    }
+
+    const updatedIncident = await incidentModel.updateIncidentStatus(id, status);
+
+    await logModel.insertLog({
+        incident_id: incident.incident_id,
+        user_id,
+        action_type: "UPDATE_INCIDENT_STATUS",
+        description: `Incident ${id} status changed from ${incident.incident_status} to ${status}`
+    });
+
+    return updatedIncident;
+};
    
