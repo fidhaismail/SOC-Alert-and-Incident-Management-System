@@ -23,6 +23,7 @@
   <script src="/shared/app.js"></script>
   <script>
     SOC.requireAuth(); SOC.setActiveNav();
+    const canConvertAlert=['Analyst','Administrator'].includes(SOC.state.user?.role);
     let all=[],page=1;
     function filtered(){
       const q=document.getElementById('q').value.toLowerCase().trim();
@@ -46,7 +47,7 @@
           </td>
           <td>${a.incident_id?`#${a.incident_id}`:'-'}</td>
           <td>
-            <button class="btn btn-warn esc-btn" data-alert-id="${a.alert_id}">Escalate</button>
+            ${canConvertAlert?`<button class="btn btn-warn esc-btn" data-alert-id="${a.alert_id}">Escalate</button>`:''}
             <button class="btn btn-secondary link-prefill-btn" data-alert-id="${a.alert_id}">Link</button>
           </td>
         </tr>`).join('');

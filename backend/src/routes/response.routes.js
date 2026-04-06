@@ -1,6 +1,9 @@
 const express = require("express");
 const router = express.Router();
 const pool = require("../config/db");
+const auth = require("../middleware/auth.middleware");
+const role = require("../middleware/role.middleware");
+const { writeLimiter } = require("../middleware/rateLimit.middleware");
 
 // GET all response actions
 router.get("/", async (req, res) => {
@@ -15,7 +18,7 @@ router.get("/", async (req, res) => {
 });
 
 // POST create response action
-router.post("/", async (req, res) => {
+router.post("/", writeLimiter, auth, role(["Analyst", "Administrator"]), async (req, res) => {
   try {
     const { incident_id, action_type, action_description } = req.body;
 
