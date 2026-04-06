@@ -19,9 +19,11 @@
   <script src="/shared/app.js"></script>
   <script>
     if(localStorage.getItem('token')){
-      const user=JSON.parse(localStorage.getItem('user')||'null');
-      if(user&&user.role){ location.href=SOC.roleLanding(user.role); }
-      else { location.href='/index.html'; }
+      try{
+        const user=JSON.parse(localStorage.getItem('user') || 'null');
+        if(user&&user.role){ location.href=SOC.roleLanding(user.role); }
+        else { location.href='/index.html'; }
+      }catch(_){ location.href='/index.html'; }
     }
     document.getElementById('loginForm').addEventListener('submit', async (e)=>{
       e.preventDefault();

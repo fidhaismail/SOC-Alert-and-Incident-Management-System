@@ -9,6 +9,7 @@
   function requireAuth(){ if(!localStorage.getItem('token')) location.href='/login.html'; }
   function requireRole(roles){ const u=state.user; if(!u||!roles.includes(u.role)){ showToast('Access denied for your role','error'); location.href='/index.html'; return false;} return true; }
   function roleLanding(role){
+    if(!role) return '/index.html';
     if(role==='Administrator') return '/users/list.html';
     if(role==='Manager') return '/incidents/list.html';
     if(role==='Analyst' || role==='Security Analyst') return '/alerts/list.html';
