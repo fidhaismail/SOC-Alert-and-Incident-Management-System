@@ -5,17 +5,76 @@
 <div class="main">
   <h2>User Management</h2>
   <form id="f" class="panel row"><input id="user_name" class="input" placeholder="Name" required /><input id="email" class="input" type="email" placeholder="Email" required /><input id="password" class="input" type="password" placeholder="Password" required /><select id="role" class="select" required><option value="">Role</option><option>Analyst</option><option>Manager</option><option>Administrator</option></select><button class="btn btn-primary" type="submit">Create User</button></form>
+  <form id="editForm" class="panel row hidden">
+    <input id="edit_user_name" class="input" placeholder="Name" required />
+    <input id="edit_email" class="input" type="email" placeholder="Email" required />
+    <select id="edit_role" class="select" required><option value="">Role</option><option>Analyst</option><option>Manager</option><option>Administrator</option></select>
+    <button id="editSubmit" class="btn btn-primary" type="submit">Update User</button>
+    <button id="editCancel" class="btn btn-secondary" type="button">Cancel</button>
+  </form>
   <div class="panel table-wrap"><table class="table"><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr></thead><tbody id="tb"></tbody></table></div>
 </div>
 <script src="/shared/app.js"></script>
 <script>
 SOC.requireAuth(); SOC.requireRole(['Administrator']); SOC.setActiveNav();
 let all=[];
-function render(){ document.getElementById('tb').innerHTML=all.length?all.map(u=>`<tr><td>${SOC.esc(u.user_id)}</td><td>${SOC.esc(u.user_name)}</td><td>${SOC.esc(u.email)}</td><td>${SOC.esc(u.role)}</td><td><button class='btn btn-danger del-btn' data-user-id='${u.user_id}'>Delete</button></td></tr>`).join(''):'<tr><td colspan="5" class="muted">No users found</td></tr>'; }
+let editingId=null;
+function setEditLoading(isLoading){
+  const submitBtn=document.getElementById('editSubmit');
+  const fields=['edit_user_name','edit_email','edit_role'];
+  submitBtn.disabled=isLoading;
+  submitBtn.textContent=isLoading?'Updating...':'Update User';
+  fields.forEach(id=>document.getElementById(id).disabled=isLoading);
+}
+function resetEditForm(){
+  editingId=null;
+  const form=document.getElementById('editForm');
+  form.reset();
+  form.classList.add('hidden');
+  setEditLoading(false);
+}
+function startEdit(id){
+  const user=all.find(u=>Number(u.user_id)===Number(id));
+  if(!user){ SOC.showToast('User not found','error'); return; }
+  editingId=Number(user.user_id);
+  edit_user_name.value=user.user_name||'';
+  edit_email.value=user.email||'';
+  edit_role.value=user.role||'';
+  document.getElementById('editForm').classList.remove('hidden');
+}
+function render(){ document.getElementById('tb').innerHTML=all.length?all.map(u=>`<tr><td>${SOC.esc(u.user_id)}</td><td>${SOC.esc(u.user_name)}</td><td>${SOC.esc(u.email)}</td><td>${SOC.esc(u.role)}</td><td><div class='row'><button class='btn btn-warn edit-btn' data-user-id='${u.user_id}'>Edit</button><button class='btn btn-danger del-btn' data-user-id='${u.user_id}'>Delete</button></div></td></tr>`).join(''):'<tr><td colspan="5" class="muted">No users found</td></tr>'; }
 async function load(){ try{ all=await SOC.api.getUsers(); render(); }catch(e){ document.getElementById('tb').innerHTML=`<tr><td colspan='5'>${SOC.esc(e.message)}</td></tr>`; } }
 async function delUser(id){ if(!confirm('Delete user?')) return; try{ await SOC.api.deleteUser(id); SOC.showToast('User deleted','success'); load(); }catch(e){ SOC.showToast(e.message,'error'); } }
 document.getElementById('f').addEventListener('submit', async (e)=>{ e.preventDefault(); const payload={user_name:user_name.value.trim(),email:email.value.trim(),password:password.value,role:role.value}; if(!payload.user_name||!payload.email||!payload.password||!payload.role){SOC.showToast('All fields required','error');return;} try{ await SOC.api.createUser(payload); SOC.showToast('User created','success'); e.target.reset(); load(); }catch(ex){ SOC.showToast(ex.message,'error'); } });
-document.getElementById('tb').addEventListener('click',(e)=>{ const btn=e.target.closest('.del-btn'); if(!btn) return; const id=Number(btn.getAttribute('data-user-id')); if(id) delUser(id); });
+document.getElementById('editCancel').addEventListener('click',()=>resetEditForm());
+document.getElementById('editForm').addEventListener('submit',async(e)=>{
+  e.preventDefault();
+  if(!editingId){ SOC.showToast('No user selected','error'); return; }
+  const payload={user_name:edit_user_name.value.trim(),email:edit_email.value.trim(),role:edit_role.value};
+  if(!payload.user_name||!payload.email||!payload.role){ SOC.showToast('All fields required','error'); return; }
+  setEditLoading(true);
+  try{
+    await SOC.api.updateUser(editingId,payload);
+    SOC.showToast('User updated','success');
+    resetEditForm();
+    load();
+  }catch(ex){
+    SOC.showToast(ex.message,'error');
+    setEditLoading(false);
+  }
+});
+document.getElementById('tb').addEventListener('click',(e)=>{
+  const editBtn=e.target.closest('.edit-btn');
+  if(editBtn){
+    const editId=Number(editBtn.getAttribute('data-user-id'));
+    if(editId) startEdit(editId);
+    return;
+  }
+  const delBtn=e.target.closest('.del-btn');
+  if(!delBtn) return;
+  const id=Number(delBtn.getAttribute('data-user-id'));
+  if(id) delUser(id);
+});
 load();
 </script>
 </body></html>
