@@ -8,10 +8,16 @@
   function clearSession(){ localStorage.removeItem('token');localStorage.removeItem('user');state.user=null;state.token=''; }
   function requireAuth(){ if(!localStorage.getItem('token')) location.href='/login.html'; }
   function requireRole(roles){ const u=state.user; if(!u||!roles.includes(u.role)){ showToast('Access denied for your role','error'); location.href='/index.html'; return false;} return true; }
+  function roleLanding(role){
+    if(role==='Administrator') return '/users/list.html';
+    if(role==='Manager') return '/incidents/list.html';
+    if(role==='Analyst' || role==='Security Analyst') return '/alerts/list.html';
+    return '/index.html';
+  }
   function authHeaders(){ const t=localStorage.getItem('token'); return t?{Authorization:t}:{ }; }
   async function request(path,opt={}){ const headers=Object.assign({'Content-Type':'application/json'},authHeaders(),opt.headers||{}); const res=await fetch(API_BASE+path,Object.assign({},opt,{headers})); let data=null; try{data=await res.json()}catch{} if(res.status===401){ const reason=(data&& (data.message||data.error))||'Unauthorized'; clearSession(); location.href='/login.html'; throw new Error(reason); } if(!res.ok) throw new Error((data&& (data.message||data.error))||`HTTP ${res.status}`); return data; }
 
-  async function login(user_name,password){ const data=await request('/auth/login',{method:'POST',body:JSON.stringify({user_name,password})}); localStorage.setItem('token',data.token); state.token=data.token; const payload=parseJwt(data.token)||{}; setUser({user_id:payload.user_id,role:payload.role}); return data; }
+  async function login(user_name,password){ const data=await request('/auth/login',{method:'POST',body:JSON.stringify({user_name,password})}); localStorage.setItem('token',data.token); state.token=data.token; const payload=parseJwt(data.token)||{}; setUser({user_id:payload.user_id,role:payload.role}); return Object.assign({},data,{redirectTo:roleLanding(payload.role)}); }
   function logout(){ clearSession(); location.href='/login.html'; }
 
   function parseJwt(token){ try{const b=token.split('.')[1]; return JSON.parse(atob(b.replace(/-/g,'+').replace(/_/g,'/')));}catch{return null;} }
@@ -48,5 +54,5 @@
     getAnalysts:()=>request('/analysts').then(r=>r||[]),
   };
 
-  window.SOC={state,api,esc,showToast,logout,requireAuth,requireRole,paginate,setActiveNav,applyRoleNav};
+  window.SOC={state,api,esc,showToast,logout,requireAuth,requireRole,roleLanding,paginate,setActiveNav,applyRoleNav};
 })();

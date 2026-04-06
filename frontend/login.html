@@ -18,7 +18,11 @@
   </div>
   <script src="/shared/app.js"></script>
   <script>
-    if(localStorage.getItem('token')) location.href='/index.html';
+    if(localStorage.getItem('token')){
+      const user=JSON.parse(localStorage.getItem('user')||'null');
+      if(user&&user.role){ location.href=SOC.roleLanding(user.role); }
+      else { location.href='/index.html'; }
+    }
     document.getElementById('loginForm').addEventListener('submit', async (e)=>{
       e.preventDefault();
       const err=document.getElementById('err'); err.textContent='';
@@ -26,7 +30,7 @@
       const password=document.getElementById('password').value;
       if(!user_name){err.textContent='Username is required';return;}
       if(!password){err.textContent='Password is required';return;}
-      try{ await SOC.api.login(user_name,password); SOC.showToast('Login successful','success'); location.href='/index.html'; }
+      try{ const r=await SOC.api.login(user_name,password); SOC.showToast('Login successful','success'); location.href=r.redirectTo; }
       catch(ex){ err.textContent=ex.message||'Login failed'; }
     });
   </script>
