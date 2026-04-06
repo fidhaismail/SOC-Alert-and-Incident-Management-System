@@ -22,7 +22,6 @@ exports.login = async (req, res) => {
     );
 
     if (result.rows.length === 0) {
-      await logEntry(1, null, "LOGIN_FAILED", `Login failed for ${email}: user not found`).catch(() => {});
       return res.status(404).json({ message: "User not found" });
     }
 

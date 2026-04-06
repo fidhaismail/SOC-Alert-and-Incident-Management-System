@@ -24,9 +24,8 @@
       e.preventDefault(); const m=document.getElementById('m'); m.textContent='';
       const description=document.getElementById('description').value.trim();
       const severity=document.getElementById('severity').value;
-      const created_by=Number((SOC.state.user||{}).user_id);
-      if(!description||!severity||!created_by){m.textContent='All fields are required';return;}
-      try{ await SOC.api.createAlert({description,severity,created_by}); SOC.showToast('Alert created','success'); location.href='/alerts/list.html'; }
+      if(!description||!severity){m.textContent='All fields are required';return;}
+      try{ await SOC.api.createAlert({description,severity}); SOC.showToast('Alert created','success'); location.href='/alerts/list.html'; }
       catch(ex){ m.textContent=ex.message; SOC.showToast(ex.message,'error'); }
     });
   </script>

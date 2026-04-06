@@ -35,14 +35,14 @@ exports.createUser = async (req, res) => {
     res.json({ message: "User created successfully" });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: "Server error" });
+    res.status(400).json({ message: err.message || "Invalid request" });
   }
 };
 
 exports.getUsers = async (req, res) => {
   try {
     const result = await pool.query(
-      "SELECT user_id,user_name,email,role FROM app_user"
+      "SELECT user_id,user_name,email,role,locked_until,failed_login_attempts FROM app_user"
     );
     res.json(result.rows);
   } catch (err) {
@@ -70,7 +70,7 @@ exports.deleteUser = async (req, res) => {
     await logEntry(req.user.user_id, null, "DELETE_USER", `Admin deleted user ${id}`);
     res.json({ message: "User deleted" });
   } catch (err) {
-    res.status(500).json({ message: "Server error" });
+    res.status(400).json({ message: err.message || "Invalid request" });
   }
 };
 exports.updateUser = async (req, res) => {
@@ -102,6 +102,6 @@ exports.updateUser = async (req, res) => {
 
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: "Server error" });
+    res.status(400).json({ message: err.message || "Invalid request" });
   }
 };

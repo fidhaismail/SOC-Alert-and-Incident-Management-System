@@ -1,8 +1,15 @@
 const alertService = require('../services/alert.service');
+const { validateId, validateText, validateEnum, ALERT_SEVERITIES } = require("../utils/validators");
 
 exports.createAlert = async (req, res) => {
     try {
-        const alert = await alertService.createAlert(req.body);
+        validateEnum(req.body.severity, ALERT_SEVERITIES, "severity");
+        const payload = {
+            description: validateText(req.body.description, "description", 5, 2000),
+            severity: req.body.severity,
+            created_by: req.user.user_id
+        };
+        const alert = await alertService.createAlert(payload);
 
         res.status(201).json({
             message: "Alert created successfully",
@@ -10,7 +17,8 @@ exports.createAlert = async (req, res) => {
         });
 
     } catch (err) {
-        res.status(400).json({
+        const status = err.message === "Alert not found" ? 404 : err.message === "Access denied" ? 403 : 400;
+        res.status(status).json({
             message: err.message
         });
     }
@@ -18,14 +26,15 @@ exports.createAlert = async (req, res) => {
 
 exports.getAlertById = async(req, res) => {
     try {
-        const id= req.params.id;
+        const id= validateId(req.params.id, "alert id");
         const alert= await alertService.getAlertById(id);
         res.status(200).json({
             message: "Alert Found",
             data: alert
         });
     } catch (err) {
-        res.status(404).json({
+        const status = err.message === "Alert not found" ? 404 : err.message === "Access denied" ? 403 : 400;
+        res.status(status).json({
             message: err.message
         });
     }
@@ -33,7 +42,7 @@ exports.getAlertById = async(req, res) => {
 
 exports.listAlerts = async (req, res) => {
     try {
-        const alerts = await alertService.listAlerts();
+        const alerts = await alertService.listAlerts(req.user);
         res.status(200).json({
             message: "Alerts fetched successfully",
             data: alerts
@@ -47,7 +56,8 @@ exports.listAlerts = async (req, res) => {
 
 exports.assignIncidentToAlert = async (req, res) => {
     try {
-        const { alert_id, incident_id } = req.body;
+        const alert_id = validateId(req.body.alert_id, "alert id");
+        const incident_id = validateId(req.body.incident_id, "incident id");
         
          if (!alert_id || !incident_id) {
             return res.status(400).json({
@@ -55,7 +65,7 @@ exports.assignIncidentToAlert = async (req, res) => {
          });
         }
 
-        await alertService.assignIncidentToAlert(alert_id, incident_id);
+        await alertService.assignIncidentToAlert(alert_id, incident_id, req.user);
     
         res.status(200).json({
             message: "Incident linked successfully"
