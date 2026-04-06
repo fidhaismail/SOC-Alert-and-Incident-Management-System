@@ -11,15 +11,7 @@ router.post(
   '/alerts',
   writeLimiter,
   auth,
-  role("Analyst", {
-    deniedMessage: (req) => {
-      const userRole = req.user?.role;
-      if (userRole === "Manager" || userRole === "Administrator" || userRole === "Admin") {
-        return "Access denied: Only analysts can create alerts";
-      }
-      return "Access denied";
-    }
-  }),
+  role("Analyst", { deniedMessage: "Forbidden: Only Analysts can create alerts" }),
   alertController.createAlert
 );
 
