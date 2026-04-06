@@ -19,12 +19,15 @@
 SOC.requireAuth(); SOC.requireRole(['Administrator']); SOC.setActiveNav();
 let all=[];
 let editingId=null;
+const editUserNameInput=document.getElementById('edit_user_name');
+const editEmailInput=document.getElementById('edit_email');
+const editRoleInput=document.getElementById('edit_role');
 function setEditLoading(isLoading){
   const submitBtn=document.getElementById('editSubmit');
-  const fields=['edit_user_name','edit_email','edit_role'];
+  const fields=[editUserNameInput,editEmailInput,editRoleInput];
   submitBtn.disabled=isLoading;
   submitBtn.textContent=isLoading?'Updating...':'Update User';
-  fields.forEach(id=>document.getElementById(id).disabled=isLoading);
+  fields.forEach(field=>field.disabled=isLoading);
 }
 function resetEditForm(){
   editingId=null;
@@ -37,9 +40,9 @@ function startEdit(id){
   const user=all.find(u=>Number(u.user_id)===Number(id));
   if(!user){ SOC.showToast('User not found','error'); return; }
   editingId=Number(user.user_id);
-  edit_user_name.value=user.user_name||'';
-  edit_email.value=user.email||'';
-  edit_role.value=user.role||'';
+  editUserNameInput.value=user.user_name||'';
+  editEmailInput.value=user.email||'';
+  editRoleInput.value=user.role||'';
   document.getElementById('editForm').classList.remove('hidden');
 }
 function render(){ document.getElementById('tb').innerHTML=all.length?all.map(u=>`<tr><td>${SOC.esc(u.user_id)}</td><td>${SOC.esc(u.user_name)}</td><td>${SOC.esc(u.email)}</td><td>${SOC.esc(u.role)}</td><td><div class='row'><button class='btn btn-warn edit-btn' data-user-id='${u.user_id}'>Edit</button><button class='btn btn-danger del-btn' data-user-id='${u.user_id}'>Delete</button></div></td></tr>`).join(''):'<tr><td colspan="5" class="muted">No users found</td></tr>'; }
@@ -50,7 +53,7 @@ document.getElementById('editCancel').addEventListener('click',()=>resetEditForm
 document.getElementById('editForm').addEventListener('submit',async(e)=>{
   e.preventDefault();
   if(!editingId){ SOC.showToast('No user selected','error'); return; }
-  const payload={user_name:edit_user_name.value.trim(),email:edit_email.value.trim(),role:edit_role.value};
+  const payload={user_name:editUserNameInput.value.trim(),email:editEmailInput.value.trim(),role:editRoleInput.value};
   if(!payload.user_name||!payload.email||!payload.role){ SOC.showToast('All fields required','error'); return; }
   setEditLoading(true);
   try{
