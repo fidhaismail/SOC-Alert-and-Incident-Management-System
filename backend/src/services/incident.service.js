@@ -39,8 +39,9 @@ exports.getIncidentById = async (id) => {
     return incident;
 };
 
-exports.listIncidents = async () => {
-    return incidentModel.listIncidents();
+exports.listIncidents = async (user = {}) => {
+    const { user_id, role } = user || {};
+    return incidentModel.listIncidents({ user_id, role });
 };
 
 exports.assignAnalystToIncident = async (incident_id,analyst_id,manager_id) =>{

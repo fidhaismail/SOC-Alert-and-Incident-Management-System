@@ -1,4 +1,24 @@
 const incidentService = require('../services/incident.service');
+const jwt = require("jsonwebtoken");
+
+const getRequestUser = (req) => {
+    if (req.user) {
+        return req.user;
+    }
+
+    const token = req.headers?.authorization;
+    const jwtSecret = process.env.JWT_SECRET;
+
+    if (!token || !jwtSecret) {
+        return null;
+    }
+
+    try {
+        return jwt.verify(token, jwtSecret);
+    } catch (err) {
+        return null;
+    }
+};
 
 exports.convertAlert = async (req, res) => {
     try {
@@ -25,7 +45,8 @@ exports.convertAlert = async (req, res) => {
 
 exports.listIncidents = async (req, res) => {
     try {
-        const incidents = await incidentService.listIncidents();
+        const user = getRequestUser(req);
+        const incidents = await incidentService.listIncidents(user);
         res.status(200).json({
             message: "Incidents fetched successfully",
             data: incidents

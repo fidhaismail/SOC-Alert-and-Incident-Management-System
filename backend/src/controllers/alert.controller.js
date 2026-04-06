@@ -1,4 +1,24 @@
 const alertService = require('../services/alert.service');
+const jwt = require("jsonwebtoken");
+
+const getRequestUser = (req) => {
+    if (req.user) {
+        return req.user;
+    }
+
+    const token = req.headers?.authorization;
+    const jwtSecret = process.env.JWT_SECRET;
+
+    if (!token || !jwtSecret) {
+        return null;
+    }
+
+    try {
+        return jwt.verify(token, jwtSecret);
+    } catch (err) {
+        return null;
+    }
+};
 
 exports.createAlert = async (req, res) => {
     try {
@@ -33,7 +53,8 @@ exports.getAlertById = async(req, res) => {
 
 exports.listAlerts = async (req, res) => {
     try {
-        const alerts = await alertService.listAlerts();
+        const user = getRequestUser(req);
+        const alerts = await alertService.listAlerts(user);
         res.status(200).json({
             message: "Alerts fetched successfully",
             data: alerts

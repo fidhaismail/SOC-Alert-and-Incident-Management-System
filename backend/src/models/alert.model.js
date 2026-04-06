@@ -22,10 +22,41 @@ exports.getAlertById = async (id) => {
     return result.rows.length ? result.rows[0]: null;
 };
 
-exports.listAlerts = async () => {
-    const result = await db.query(
-        'SELECT * FROM alert ORDER BY alert_timestamp DESC'
-    );
+exports.listAlerts = async ({ user_id, role } = {}) => {
+    let query = 'SELECT * FROM alert';
+    const values = [];
+
+    if (role === "Analyst" && user_id) {
+        const columnCheck = await db.query(
+            `SELECT EXISTS (
+                SELECT 1
+                FROM information_schema.columns
+                WHERE table_name = 'alert'
+                  AND column_name = 'assigned_analyst_id'
+            ) AS has_assigned_analyst_id`
+        );
+
+        const hasAssignedAnalystColumn = columnCheck.rows[0]?.has_assigned_analyst_id;
+        const whereClauses = [];
+
+        values.push(user_id);
+
+        if (hasAssignedAnalystColumn) {
+            whereClauses.push('assigned_analyst_id = $1');
+        }
+
+        whereClauses.push(
+            `incident_id IN (
+                SELECT incident_id FROM incident WHERE assigned_analyst_id = $1
+            )`
+        );
+
+        query += ` WHERE ${whereClauses.join(' OR ')}`;
+    }
+
+    query += ' ORDER BY alert_timestamp DESC';
+
+    const result = await db.query(query, values);
     return result.rows;
 };
 
