@@ -2,6 +2,7 @@
 const express= require("express");
 const router = express.Router();
 const { login }=require("../controllers/auth.controller");
+const { writeLimiter } = require("../middleware/rateLimit.middleware");
 
-router.post("/login",login);
+router.post("/login", writeLimiter, login);
 module.exports=router;

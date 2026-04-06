@@ -6,6 +6,9 @@ const { readLimiter } = require("./middleware/rateLimit.middleware");
 const app = express();
 
 app.set("trust proxy", 1);
+if (process.env.TRUST_PROXY !== "true") {
+  app.set("trust proxy", false);
+}
 app.use(helmet());
 const allowedOrigins = (process.env.ALLOWED_ORIGINS || "")
   .split(",")

@@ -4,8 +4,8 @@ const jwt = require("jsonwebtoken");
 const logEntry = require("../utils/logger");
 const { validateEmail } = require("../utils/validators");
 
-const LOCK_THRESHOLD = 5;
-const LOCK_MINUTES = 15;
+const LOCK_THRESHOLD = Number(process.env.LOCK_THRESHOLD || 5);
+const LOCK_MINUTES = Number(process.env.LOCK_MINUTES || 15);
 
 exports.login = async (req, res) => {
   const { password } = req.body;

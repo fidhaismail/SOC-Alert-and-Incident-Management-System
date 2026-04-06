@@ -39,8 +39,22 @@ function validateEmail(email) {
     throw new Error("email is required");
   }
   const normalized = email.trim().toLowerCase();
-  const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!re.test(normalized) || normalized.length > 100) {
+  if (normalized.length > 100 || normalized.includes("..")) {
+    throw new Error("Invalid email");
+  }
+  const parts = normalized.split("@");
+  if (parts.length !== 2) {
+    throw new Error("Invalid email");
+  }
+  const [localPart, domain] = parts;
+  if (!localPart || !domain || localPart.length > 64 || domain.length > 255) {
+    throw new Error("Invalid email");
+  }
+  if (!domain.includes(".") || domain.startsWith(".") || domain.endsWith(".")) {
+    throw new Error("Invalid email");
+  }
+  const emailChars = /^[a-z0-9._%+\-@]+$/i;
+  if (!emailChars.test(normalized)) {
     throw new Error("Invalid email");
   }
   return normalized;
