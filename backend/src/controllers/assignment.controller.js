@@ -1,9 +1,7 @@
 const pool = require("../config/db");
 const logEntry = require("../utils/logger");
-const { validateId } = require("../utils/validators");
 exports.assignAnalyst = async (req,res) => {
-    const incident_id = validateId(req.body.incident_id, "incident id");
-    const analyst_id = validateId(req.body.analyst_id, "analyst id");
+    const {incident_id,analyst_id} = req.body;
     
     try{
         //check if incident exists
@@ -33,6 +31,6 @@ exports.assignAnalyst = async (req,res) => {
         res.json({message : "Analyst assigned successfully"});
     }catch(err){
         console.error(err);
-        res.status(400).json({message: err.message || "Invalid request"});
+        res.status(500).json({message: "Server error"});
     }
 };

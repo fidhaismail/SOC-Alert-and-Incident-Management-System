@@ -29,18 +29,6 @@ exports.listAlerts = async () => {
     return result.rows;
 };
 
-exports.listAlertsForAnalyst = async (userId) => {
-    const result = await db.query(
-        `SELECT a.*
-         FROM alert a
-         LEFT JOIN incident i ON i.incident_id = a.incident_id
-         WHERE a.created_by = $1 OR i.assigned_analyst_id = $1
-         ORDER BY a.alert_timestamp DESC`,
-        [userId]
-    );
-    return result.rows;
-};
-
 exports.assignIncidentToAlert = async (alert_id,incident_id) => {
     const query = ` 
         UPDATE alert

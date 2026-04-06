@@ -35,14 +35,6 @@
         <input id="respDesc" class="input" placeholder="Action description" />
         <button id="respBtn" class="btn btn-ok">Add Response</button>
       </div>
-      <div class="row" style="margin-top:8px">
-        <select id="statusIncident" class="select"></select>
-        <select id="statusValue" class="select">
-          <option value="">Set Incident Status</option>
-          <option>Open</option><option>In Progress</option><option>Resolved</option><option>Closed</option>
-        </select>
-        <button id="statusBtn" class="btn btn-secondary">Update Status</button>
-      </div>
     </div>
   </div>
   <script src="/shared/app.js"></script>
@@ -63,7 +55,7 @@
       document.getElementById('pg').textContent=`Page ${p.page}/${p.total}`;
       document.getElementById('prev').disabled=p.page<=1; document.getElementById('next').disabled=p.page>=p.total;
       const incOpts=all.map(i=>({id:i.incident_id,name:`#${i.incident_id} ${i.title.slice(0,30)}`}));
-      ['assignIncident','assetIncident','respIncident','statusIncident'].forEach(id=>fillSelect(id,incOpts,'name','id'));
+      ['assignIncident','assetIncident','respIncident'].forEach(id=>fillSelect(id,incOpts,'name','id'));
       fillSelect('assetSelect',assets.map(a=>({id:a.asset_id,name:`#${a.asset_id} ${a.asset_name}`})),'name','id');
     }
     async function viewIncident(id){
@@ -94,12 +86,6 @@
       const incident_id=Number(document.getElementById('respIncident').value), action_type=document.getElementById('respType').value.trim(), action_description=document.getElementById('respDesc').value.trim();
       if(!incident_id||!action_type||!action_description){ SOC.showToast('Fill response fields','error'); return;}
       try{ await SOC.api.createResponse({incident_id,action_type,action_description}); SOC.showToast('Response added','success'); document.getElementById('respType').value='';document.getElementById('respDesc').value=''; }
-      catch(e){ SOC.showToast(e.message,'error'); }
-    });
-    document.getElementById('statusBtn').addEventListener('click', async ()=>{
-      const incident_id=Number(document.getElementById('statusIncident').value); const status=document.getElementById('statusValue').value;
-      if(!incident_id||!status){ SOC.showToast('Select incident and status','error'); return; }
-      try{ await SOC.api.updateIncidentStatus(incident_id,status); SOC.showToast('Status updated','success'); load(); }
       catch(e){ SOC.showToast(e.message,'error'); }
     });
     ['q','pri','st'].forEach(id=>document.getElementById(id).addEventListener(id==='q'?'input':'change',()=>{page=1;render();}));

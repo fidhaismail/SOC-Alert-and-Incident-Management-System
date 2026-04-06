@@ -2,13 +2,10 @@ const alertModel = require('../models/alert.model');
 const incidentModel = require('../models/incident.model');
 const logModel = require('../models/log.model');
 
-exports.convertAlertToIncident = async (alert_id, user) => {
+exports.convertAlertToIncident = async (alert_id) => {
     const alert = await alertModel.getAlertById(alert_id);
     if (!alert) {
         throw new Error("Alert not found");
-    }
-    if (user?.role === "Analyst" && alert.created_by !== user.user_id) {
-        throw new Error("Access denied");
     }
 
     const incident = {
@@ -42,10 +39,7 @@ exports.getIncidentById = async (id) => {
     return incident;
 };
 
-exports.listIncidents = async (user) => {
-    if (user?.role === "Analyst") {
-        return incidentModel.listIncidentsForAnalyst(user.user_id);
-    }
+exports.listIncidents = async () => {
     return incidentModel.listIncidents();
 };
 

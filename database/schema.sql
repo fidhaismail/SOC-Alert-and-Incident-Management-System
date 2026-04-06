@@ -3,9 +3,7 @@ CREATE TABLE app_user (
     user_name VARCHAR(100) NOT NULL,
     email VARCHAR(100) UNIQUE NOT NULL,
     password VARCHAR(255) NOT NULL,
-    role VARCHAR(50) NOT NULL CHECK (role IN ('Analyst', 'Manager', 'Administrator')),
-    failed_login_attempts INT NOT NULL DEFAULT 0,
-    locked_until TIMESTAMP NULL
+    role VARCHAR(50) NOT NULL CHECK (role IN ('Analyst', 'Manager', 'Administrator'))
 );
 
 CREATE TABLE incident (

@@ -1,22 +1,10 @@
 const pool = require("../config/db");
 const bcrypt = require("bcrypt");
 const logEntry = require("../utils/logger");
-const {
-  validateEmail,
-  validatePassword,
-  validateRole,
-  validateText,
-  validateId,
-} = require("../utils/validators");
 
 exports.createUser = async (req, res) => {
-  const { password } = req.body;
+  const { user_name, email, password, role } = req.body;
   try {
-    const user_name = validateText(req.body.user_name, "user_name", 2, 100);
-    const email = validateEmail(req.body.email);
-    validatePassword(password);
-    const role = validateRole(req.body.role);
-
     const existing = await pool.query(
       "SELECT * FROM app_user WHERE email = $1",
       [email]
@@ -35,14 +23,14 @@ exports.createUser = async (req, res) => {
     res.json({ message: "User created successfully" });
   } catch (err) {
     console.error(err);
-    res.status(400).json({ message: err.message || "Invalid request" });
+    res.status(500).json({ message: "Server error" });
   }
 };
 
 exports.getUsers = async (req, res) => {
   try {
     const result = await pool.query(
-      "SELECT user_id,user_name,email,role,locked_until,failed_login_attempts FROM app_user"
+      "SELECT user_id,user_name,email,role FROM app_user"
     );
     res.json(result.rows);
   } catch (err) {
@@ -64,23 +52,19 @@ exports.getAnalysts = async (req, res) => {
 };
 
 exports.deleteUser = async (req, res) => {
-  const id = validateId(req.params.id, "user id");
+  const { id } = req.params;
   try {
     await pool.query("DELETE FROM app_user WHERE user_id = $1", [id]);
-    await logEntry(req.user.user_id, null, "DELETE_USER", `Admin deleted user ${id}`);
     res.json({ message: "User deleted" });
   } catch (err) {
-    res.status(400).json({ message: err.message || "Invalid request" });
+    res.status(500).json({ message: "Server error" });
   }
 };
 exports.updateUser = async (req, res) => {
-  const id = validateId(req.params.id, "user id");
+  const { id } = req.params;
+  const { user_name, email, role } = req.body;
 
   try {
-    const user_name = validateText(req.body.user_name, "user_name", 2, 100);
-    const email = validateEmail(req.body.email);
-    const role = validateRole(req.body.role);
-
     const result = await pool.query(
       `UPDATE app_user 
        SET user_name = $1, email = $2, role = $3 
@@ -102,6 +86,6 @@ exports.updateUser = async (req, res) => {
 
   } catch (err) {
     console.error(err);
-    res.status(400).json({ message: err.message || "Invalid request" });
+    res.status(500).json({ message: "Server error" });
   }
 };
