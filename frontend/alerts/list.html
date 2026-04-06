@@ -40,9 +40,10 @@
           <td><span class="badge status-${SOC.esc(a.status)}">${SOC.esc(a.status)}</span></td>
           <td>${a.incident_id?`#${a.incident_id}`:'-'}</td>
           <td>
-            <button class="btn btn-warn esc-btn" data-alert-id="${a.alert_id}">Escalate</button>
-            <button class="btn btn-secondary link-prefill-btn" data-alert-id="${a.alert_id}">Link</button>
-          </td>
+             <button class="btn btn-warn esc-btn" data-alert-id="${a.alert_id}">Escalate</button>
+             <button class="btn btn-secondary link-prefill-btn" data-alert-id="${a.alert_id}">Link</button>
+             <button class="btn btn-secondary status-btn" data-alert-id="${a.alert_id}">Mark In Progress</button>
+           </td>
         </tr>`).join('');
       }
       document.getElementById('pg').textContent=`Page ${p.page}/${p.total}`;
@@ -55,7 +56,8 @@
     document.getElementById('q').addEventListener('input',()=>{page=1;render();});
     document.getElementById('sev').addEventListener('change',()=>{page=1;render();});
     document.getElementById('st').addEventListener('change',()=>{page=1;render();});
-    document.getElementById('tb').addEventListener('click',(e)=>{ const escBtn=e.target.closest('.esc-btn'); if(escBtn){ const id=Number(escBtn.getAttribute('data-alert-id')); if(id) convertAlert(id); return; } const lpBtn=e.target.closest('.link-prefill-btn'); if(lpBtn){ const id=Number(lpBtn.getAttribute('data-alert-id')); if(id) prefillLink(id); } });
+    async function setAlertStatus(id,status){ try{ await SOC.api.updateAlertStatus(id,status); SOC.showToast('Alert status updated','success'); load(); }catch(e){ SOC.showToast(e.message,'error'); } }
+    document.getElementById('tb').addEventListener('click',(e)=>{ const escBtn=e.target.closest('.esc-btn'); if(escBtn){ const id=Number(escBtn.getAttribute('data-alert-id')); if(id) convertAlert(id); return; } const lpBtn=e.target.closest('.link-prefill-btn'); if(lpBtn){ const id=Number(lpBtn.getAttribute('data-alert-id')); if(id) prefillLink(id); return; } const sb=e.target.closest('.status-btn'); if(sb){ const id=Number(sb.getAttribute('data-alert-id')); if(id) setAlertStatus(id,'In Progress'); } });
     document.getElementById('prev').addEventListener('click',()=>{page--;render();});
     document.getElementById('next').addEventListener('click',()=>{page++;render();});
     document.getElementById('linkBtn').addEventListener('click',doLink);

@@ -37,14 +37,20 @@ exports.getAlertById = async (id) => {
     return alert;
 };
 
-exports.listAlerts = async () => {
+exports.listAlerts = async (user) => {
+    if (user?.role === "Analyst") {
+        return alertModel.listAlertsForAnalyst(user.user_id);
+    }
     return alertModel.listAlerts();
 };
 
-exports.assignIncidentToAlert = async (alert_id, incident_id) => {
+exports.assignIncidentToAlert = async (alert_id, incident_id, user) => {
     const alert = await alertModel.getAlertById(alert_id);
     if (!alert) {
         throw new Error("Alert not found");
+    }
+    if (user?.role === "Analyst" && alert.created_by !== user.user_id) {
+        throw new Error("Access denied");
     }
     const res = await alertModel.assignIncidentToAlert(alert_id, incident_id);
 
