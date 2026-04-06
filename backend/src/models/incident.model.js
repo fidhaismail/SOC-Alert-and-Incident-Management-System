@@ -21,13 +21,22 @@ exports.getIncidentById = async (id) => {
     return result.rows.length ? result.rows[0]: null;
 };
 
-exports.listIncidents = async () => {
-    const result = await db.query(
-        `SELECT i.*, u.user_name AS assigned_analyst_name
-         FROM incident i
-         LEFT JOIN app_user u ON i.assigned_analyst_id = u.user_id
-         ORDER BY i.timestamp DESC`
-    );
+exports.listIncidents = async ({ user_id, role } = {}) => {
+    let query = `
+        SELECT i.*, u.user_name AS assigned_analyst_name
+        FROM incident i
+        LEFT JOIN app_user u ON i.assigned_analyst_id = u.user_id
+    `;
+    const values = [];
+
+    if (role === "Analyst" && user_id) {
+        query += ` WHERE i.assigned_analyst_id = $1`;
+        values.push(user_id);
+    }
+
+    query += ` ORDER BY i.timestamp DESC`;
+
+    const result = await db.query(query, values);
     return result.rows;
 };
 

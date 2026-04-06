@@ -1,4 +1,5 @@
 const alertService = require('../services/alert.service');
+const getRequestUser = require('../utils/requestUser');
 
 exports.createAlert = async (req, res) => {
     try {
@@ -33,7 +34,8 @@ exports.getAlertById = async(req, res) => {
 
 exports.listAlerts = async (req, res) => {
     try {
-        const alerts = await alertService.listAlerts();
+        const user = getRequestUser(req);
+        const alerts = await alertService.listAlerts(user);
         res.status(200).json({
             message: "Alerts fetched successfully",
             data: alerts
