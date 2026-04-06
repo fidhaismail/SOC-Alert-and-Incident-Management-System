@@ -48,21 +48,24 @@ exports.listAlerts = async ({ user_id, role } = {}) => {
 
     if (role === "Analyst" && user_id) {
         const hasDirectAlertAssignment = await hasAssignedAnalystColumn();
-        const whereClauses = [];
-
         values.push(user_id);
 
         if (hasDirectAlertAssignment) {
-            whereClauses.push('assigned_analyst_id = $1');
+            query = `
+                SELECT DISTINCT a.*
+                FROM alert a
+                LEFT JOIN incident i ON i.incident_id = a.incident_id
+                WHERE a.assigned_analyst_id = $1
+                   OR i.assigned_analyst_id = $1
+            `;
+        } else {
+            query = `
+                SELECT DISTINCT a.*
+                FROM alert a
+                LEFT JOIN incident i ON i.incident_id = a.incident_id
+                WHERE i.assigned_analyst_id = $1
+            `;
         }
-
-        whereClauses.push(
-            `incident_id IN (
-                SELECT incident_id FROM incident WHERE assigned_analyst_id = $1
-            )`
-        );
-
-        query += ` WHERE ${whereClauses.join(' OR ')}`;
     }
 
     query += ' ORDER BY alert_timestamp DESC';

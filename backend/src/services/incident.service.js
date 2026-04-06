@@ -1,6 +1,20 @@
 const alertModel = require('../models/alert.model');
 const incidentModel = require('../models/incident.model');
 const logModel = require('../models/log.model');
+const db = require('../config/db');
+
+const resolveRole = async (user_id, role) => {
+    if (!user_id) {
+        return role;
+    }
+
+    const result = await db.query(
+        'SELECT role FROM app_user WHERE user_id = $1',
+        [user_id]
+    );
+
+    return result.rows[0]?.role || role;
+};
 
 exports.convertAlertToIncident = async (alert_id) => {
     const alert = await alertModel.getAlertById(alert_id);
@@ -41,7 +55,8 @@ exports.getIncidentById = async (id) => {
 
 exports.listIncidents = async (user = {}) => {
     const { user_id, role } = user;
-    return incidentModel.listIncidents({ user_id, role });
+    const effectiveRole = await resolveRole(user_id, role);
+    return incidentModel.listIncidents({ user_id, role: effectiveRole });
 };
 
 exports.assignAnalystToIncident = async (incident_id,analyst_id,manager_id) =>{

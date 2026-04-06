@@ -5,8 +5,11 @@ module.exports = (req) => {
     return req.user;
   }
 
-  const token = req.headers?.authorization;
+  const authHeader = req.headers?.authorization;
   const jwtSecret = process.env.JWT_SECRET;
+  const token = authHeader?.startsWith("Bearer ")
+    ? authHeader.slice(7).trim()
+    : authHeader;
 
   if (!token || !jwtSecret) {
     return null;
