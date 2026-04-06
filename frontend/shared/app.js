@@ -10,15 +10,15 @@
   function requireRole(roles){ const u=state.user; if(!u||!roles.includes(u.role)){ showToast('Access denied for your role','error'); location.href='/index.html'; return false;} return true; }
   function authHeaders(){ const t=localStorage.getItem('token'); return t?{Authorization:t}:{ }; }
   async function request(path,opt={}){
-    const { skipUnauthorizedRedirect=false, ...reqOpt } = opt;
-    const headers=Object.assign({'Content-Type':'application/json'},authHeaders(),reqOpt.headers||{});
-    const res=await fetch(API_BASE+path,Object.assign({},reqOpt,{headers}));
+    const { skipUnauthorizedRedirect=false, ...fetchOptions } = opt;
+    const headers=Object.assign({'Content-Type':'application/json'},authHeaders(),fetchOptions.headers||{});
+    const res=await fetch(API_BASE+path,Object.assign({},fetchOptions,{headers}));
     let data=null;
     try{data=await res.json()}catch{}
     if(res.status===401){
       const reason=(data&& (data.message||data.error))||'Unauthorized';
+      clearSession();
       if(!skipUnauthorizedRedirect){
-        clearSession();
         location.href='/login.html';
       }
       throw new Error(reason);
