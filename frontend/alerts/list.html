@@ -23,7 +23,7 @@
   <script src="/shared/app.js"></script>
   <script>
     SOC.requireAuth(); SOC.setActiveNav();
-    const isAnalyst=SOC.state.user?.role==='Analyst';
+    const isAnalyst = SOC.state.user?.role === 'Analyst';
     let all=[],page=1;
     function filtered(){
       const q=document.getElementById('q').value.toLowerCase().trim();
