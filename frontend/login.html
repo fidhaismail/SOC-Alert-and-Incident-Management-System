@@ -5,13 +5,84 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Login - SOC Portal</title>
   <link rel="stylesheet" href="/shared/common.css" />
+  <style>
+    body.login-page{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      margin:0;
+      padding:16px;
+      background:linear-gradient(135deg,#e7edf8,#ced9f0);
+    }
+    .login-page .panel{
+      width:min(320px,100%);
+      margin-top:0;
+      padding:14px;
+      border-radius:12px;
+      box-shadow:0 8px 24px rgba(15,23,42,.12);
+    }
+    .login-page .form-title{
+      margin:0 0 12px 0;
+      text-align:center;
+    }
+    .login-page .row{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    .login-page .field{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .login-page label{
+      font-size:13px;
+      color:#334155;
+    }
+    .login-page .input{
+      width:100%;
+      padding:10px 12px;
+      font-size:14px;
+      border-radius:6px;
+      transition:border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+    }
+    .login-page .input:focus{
+      outline:none;
+      border-color:#2a5298;
+      box-shadow:0 0 0 3px rgba(42,82,152,.14);
+      background:#fff;
+    }
+    .login-page .btn{
+      width:100%;
+      padding:10px 12px;
+      border-radius:6px;
+      transition:background-color .18s ease, transform .08s ease;
+    }
+    .login-page .btn-primary:hover{
+      background:#17305d;
+    }
+    .login-page .btn-primary:active{
+      transform:translateY(1px);
+    }
+    .login-page .small{
+      min-height:16px;
+      margin-top:-2px;
+    }
+  </style>
 </head>
-<body style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1e3c72,#2a5298)">
-  <div class="panel" style="width:min(360px,95vw)">
+<body class="login-page">
+  <div class="panel">
     <h2 class="form-title">SOC Login</h2>
-    <form id="loginForm" class="row" style="flex-direction:column">
-      <input id="user_name" class="input" type="text" required placeholder="Username" aria-label="Username" />
-      <input id="password" class="input" type="password" required placeholder="Password" aria-label="Password" />
+    <form id="loginForm" class="row">
+      <div class="field">
+        <label for="user_name">Username</label>
+        <input id="user_name" class="input" type="text" required placeholder="Enter username" aria-label="Username" />
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" class="input" type="password" required placeholder="Enter password" aria-label="Password" />
+      </div>
       <button class="btn btn-primary" type="submit">Login</button>
       <div id="err" class="small" style="color:#dc2626"></div>
     </form>
