@@ -11,6 +11,11 @@
 <script src="/shared/app.js"></script>
 <script>
 SOC.requireAuth(); SOC.setActiveNav();
+const canAddResponse=['Analyst','Administrator'].includes(SOC.state.user?.role);
+if(!canAddResponse){
+  const form=document.getElementById('f');
+  if(form) form.classList.add('hidden');
+}
 let all=[];
 function render(){ const iid=document.getElementById('filterIncident').value.trim(); const data=iid?all.filter(r=>String(r.incident_id)===iid):all; document.getElementById('tb').innerHTML=data.length?data.map(r=>`<tr><td>${r.action_id}</td><td>${r.incident_id}</td><td>${SOC.esc(r.action_type)}</td><td>${SOC.esc(r.action_description)}</td><td>${SOC.esc(r.action_timestamp||'-')}</td></tr>`).join(''):'<tr><td colspan="5" class="muted">No response actions found</td></tr>'; }
 async function load(){ try{ all=await SOC.api.getResponses(); render(); }catch(e){ document.getElementById('tb').innerHTML=`<tr><td colspan='5'>${SOC.esc(e.message)}</td></tr>`; } }
