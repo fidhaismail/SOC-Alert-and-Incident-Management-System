@@ -11,7 +11,12 @@
   <div class="main">
     <div class="header-row"><h2>Security Alerts</h2><div class="row" style="max-width:700px"><input id="q" class="input" placeholder="Search" /><select id="sev" class="select"><option value="">All severities</option><option>Low</option><option>Medium</option><option>High</option><option>Critical</option></select><select id="st" class="select"><option value="">All status</option><option>New</option><option>In Progress</option><option>Closed</option></select></div></div>
     <div class="panel table-wrap">
-      <table class="table"><thead><tr><th>ID</th><th>Severity</th><th>Description</th><th>Status</th><th>Incident</th><th>Actions</th></tr></thead><tbody id="tb"><tr><td colspan="6" class="muted">Loading...</td></tr></tbody></table>
+      <table class="table"><thead><tr><th>ID</th><th>Severity</th><th>Description</th><th>Status</th><th>Incident</th><th>Assignee</th><th>Actions</th></tr></thead><tbody id="tb"><tr><td colspan="7" class="muted">Loading...</td></tr></tbody></table>
+      <div class="row" data-role="Manager,Administrator">
+        <select id="assignAlert" class="select"></select>
+        <select id="assignAnalyst" class="select"></select>
+        <button id="assignBtn" class="btn btn-primary">Assign/Reassign Analyst</button>
+      </div>
       <div class="row" style="margin-top:8px">
         <input id="linkAlertId" class="input" type="number" min="1" placeholder="Alert ID to link" />
         <input id="linkIncidentId" class="input" type="number" min="1" placeholder="Incident ID" />
@@ -22,17 +27,18 @@
   </div>
   <script src="/shared/app.js"></script>
   <script>
-    SOC.requireAuth(); SOC.setActiveNav();
+    SOC.requireAuth(); SOC.setActiveNav(); SOC.applyRoleNav();
     let all=[],page=1;
     function filtered(){
       const q=document.getElementById('q').value.toLowerCase().trim();
       const sev=document.getElementById('sev').value; const st=document.getElementById('st').value;
       return all.filter(a=> (!q||String(a.alert_id).includes(q)||String(a.alert_description).toLowerCase().includes(q)) && (!sev||a.severity_level===sev) && (!st||a.status===st));
     }
+    function fillSelect(id,items,label,value){ const s=document.getElementById(id); if(!s) return; s.innerHTML=items.map(x=>`<option value='${x[value]}'>${x[label]}</option>`).join(''); }
     function render(){
       const data=filtered().sort((a,b)=>b.alert_id-a.alert_id); const p=SOC.paginate(data,page,SOC.state.perPage); page=p.page;
       const tb=document.getElementById('tb');
-      if(!p.items.length){tb.innerHTML='<tr><td colspan="6" class="muted">No alerts found</td></tr>';} else {
+      if(!p.items.length){tb.innerHTML='<tr><td colspan="7" class="muted">No alerts found</td></tr>';} else {
         tb.innerHTML=p.items.map(a=>`<tr>
           <td>${a.alert_id}</td>
           <td><span class="badge sev-${SOC.esc(a.severity_level)}">${SOC.esc(a.severity_level)}</span></td>
@@ -45,6 +51,7 @@
             </select>
           </td>
           <td>${a.incident_id?`#${a.incident_id}`:'-'}</td>
+          <td>${SOC.esc(a.assigned_analyst_name||a.assigned_analyst_id||'-')}</td>
           <td>
             <button class="btn btn-warn esc-btn" data-alert-id="${a.alert_id}">Escalate</button>
             <button class="btn btn-secondary link-prefill-btn" data-alert-id="${a.alert_id}">Link</button>
@@ -53,8 +60,18 @@
       }
       document.getElementById('pg').textContent=`Page ${p.page}/${p.total}`;
       document.getElementById('prev').disabled=p.page<=1; document.getElementById('next').disabled=p.page>=p.total;
+      fillSelect('assignAlert',all.map(a=>({id:a.alert_id,name:`#${a.alert_id} ${String(a.alert_description||'').slice(0,40)}`})),'name','id');
     }
-    async function load(){ try{all=await SOC.api.getAlerts(); render();}catch(e){document.getElementById('tb').innerHTML=`<tr><td colspan="6">${SOC.esc(e.message)}</td></tr>`;} }
+    async function load(){
+      try{
+        all=await SOC.api.getAlerts();
+        render();
+        const analysts=await SOC.api.getAnalysts().catch(()=>[]);
+        fillSelect('assignAnalyst',analysts.map(x=>({id:x.user_id,name:`#${x.user_id} ${x.user_name}`})),'name','id');
+      }catch(e){
+        document.getElementById('tb').innerHTML=`<tr><td colspan="7">${SOC.esc(e.message)}</td></tr>`;
+      }
+    }
     async function convertAlert(id){ try{await SOC.api.convertAlert(id); SOC.showToast('Alert escalated','success'); load();}catch(e){SOC.showToast(e.message,'error');} }
     async function updateAlertStatus(id,status){ try{await SOC.api.updateAlertStatus(id,status); SOC.showToast('Alert status updated','success'); load();}catch(e){SOC.showToast(e.message,'error'); load();} }
     function prefillLink(alertId){ document.getElementById('linkAlertId').value=alertId; document.getElementById('linkIncidentId').focus(); }
@@ -67,6 +84,13 @@
     document.getElementById('prev').addEventListener('click',()=>{page--;render();});
     document.getElementById('next').addEventListener('click',()=>{page++;render();});
     document.getElementById('linkBtn').addEventListener('click',doLink);
+    document.getElementById('assignBtn').addEventListener('click',async ()=>{
+      if(!SOC.requireRole(['Manager','Administrator'])) return;
+      const alert_id=Number(document.getElementById('assignAlert').value);
+      const analyst_id=Number(document.getElementById('assignAnalyst').value);
+      try{ await SOC.api.assignRecord('alert',alert_id,analyst_id); SOC.showToast('Alert analyst updated','success'); load(); }
+      catch(e){ SOC.showToast(e.message,'error'); }
+    });
     load();
   </script>
 </body>

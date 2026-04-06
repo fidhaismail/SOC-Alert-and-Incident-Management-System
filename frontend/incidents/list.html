@@ -19,10 +19,10 @@
       <h3 style="margin-top:0">Incident Detail</h3>
       <div id="detail" class="muted">Select an incident to view details.</div>
       <hr />
-      <div class="row" data-role="Manager">
+      <div class="row" data-role="Manager,Administrator">
         <select id="assignIncident" class="select"></select>
         <select id="assignAnalyst" class="select"></select>
-        <button id="assignBtn" class="btn btn-primary">Assign Analyst (Manager)</button>
+        <button id="assignBtn" class="btn btn-primary">Assign/Reassign Analyst</button>
       </div>
       <div class="row" style="margin-top:8px">
         <select id="assetIncident" class="select"></select>
@@ -104,9 +104,9 @@
       catch(e){document.getElementById('tb').innerHTML=`<tr><td colspan='6'>${SOC.esc(e.message)}</td></tr>`;} }
 
     document.getElementById('assignBtn').addEventListener('click', async ()=>{
-      if(!SOC.requireRole(['Manager'])) return;
+      if(!SOC.requireRole(['Manager','Administrator'])) return;
       const incident_id=Number(document.getElementById('assignIncident').value); const analyst_id=Number(document.getElementById('assignAnalyst').value);
-      try{ await SOC.api.assignAnalyst(incident_id,analyst_id); SOC.showToast('Analyst assigned','success'); load(); }
+      try{ await SOC.api.assignRecord('incident',incident_id,analyst_id); SOC.showToast('Analyst updated','success'); load(); }
       catch(e){ SOC.showToast(e.message,'error'); }
     });
     document.getElementById('linkAssetBtn').addEventListener('click', async ()=>{
