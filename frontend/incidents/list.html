@@ -40,8 +40,8 @@
   <script src="/shared/app.js"></script>
   <script>
     SOC.requireAuth(); SOC.setActiveNav(); SOC.applyRoleNav();
-    const canManageAssetsAndResponses = SOC.state.user?.role === 'Analyst';
-    if(!canManageAssetsAndResponses){
+    const isAnalyst = SOC.state.user?.role === 'Analyst';
+    if(!isAnalyst){
       const linkAssetRow=document.getElementById('linkAssetRow');
       const addResponseRow=document.getElementById('addResponseRow');
       if(linkAssetRow) linkAssetRow.classList.add('hidden');

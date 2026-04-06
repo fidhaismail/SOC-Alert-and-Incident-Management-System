@@ -4,13 +4,11 @@ const getRequestUser = require('../utils/requestUser');
 exports.convertAlert = async (req, res) => {
     try {
         const role = req.user?.role;
-        if (role === "Manager" || role === "Administrator") {
-            return res.status(403).json({
-                message: "Access denied: Only analysts can convert alerts to incidents"
-            });
-        }
         if (role !== "Analyst") {
-            return res.status(403).json({ message: "Access denied" });
+            const message = (role === "Manager" || role === "Administrator")
+                ? "Access denied: Only analysts can convert alerts to incidents"
+                : "Access denied";
+            return res.status(403).json({ message });
         }
 
         const alert_id = req.params.id;
