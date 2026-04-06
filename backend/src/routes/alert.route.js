@@ -3,10 +3,17 @@ const router = express.Router();
 
 const alertController = require('../controllers/alert.controller');
 const auth = require('../middleware/auth.middleware');
+const role = require('../middleware/role.middleware');
 const { writeLimiter } = require("../middleware/rateLimit.middleware");
 
 // create alert
-router.post('/alerts', alertController.createAlert);
+router.post(
+  '/alerts',
+  writeLimiter,
+  auth,
+  role("Analyst", { deniedMessage: "Forbidden: Only Analysts can create alerts" }),
+  alertController.createAlert
+);
 
 // list alerts
 router.get('/alerts', alertController.listAlerts);
