@@ -1,9 +1,10 @@
 const db = require('../config/db');
-let hasAssignedAnalystColumnPromise;
+const { error: logError } = console;
+let alertAssignedAnalystColumnCheckPromise;
 
 const hasAssignedAnalystColumn = async () => {
-    if (!hasAssignedAnalystColumnPromise) {
-        hasAssignedAnalystColumnPromise = db.query(
+    if (!alertAssignedAnalystColumnCheckPromise) {
+        alertAssignedAnalystColumnCheckPromise = db.query(
             `SELECT EXISTS (
                 SELECT 1
                 FROM information_schema.columns
@@ -12,12 +13,13 @@ const hasAssignedAnalystColumn = async () => {
             ) AS has_assigned_analyst_id`
         ).then((result) => result.rows[0]?.has_assigned_analyst_id === true)
          .catch((err) => {
-            hasAssignedAnalystColumnPromise = null;
+            alertAssignedAnalystColumnCheckPromise = null;
+            logError('Failed to check alert.assigned_analyst_id column:', err);
             throw err;
          });
     }
 
-    return hasAssignedAnalystColumnPromise;
+    return alertAssignedAnalystColumnCheckPromise;
 };
 
 exports.insertAlert = async (alert) => {
