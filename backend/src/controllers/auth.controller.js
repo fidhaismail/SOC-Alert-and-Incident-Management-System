@@ -3,12 +3,12 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
 exports.login = async (req, res) => {
-  const { email, password } = req.body;
+  const { user_name, password } = req.body;
 
   try {
     const result = await pool.query(
-      "SELECT * FROM app_user WHERE email = $1",
-      [email]
+      "SELECT * FROM app_user WHERE user_name = $1",
+      [user_name]
     );
 
     if (result.rows.length === 0) {
