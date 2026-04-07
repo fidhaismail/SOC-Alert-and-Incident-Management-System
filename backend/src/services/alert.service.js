@@ -38,7 +38,7 @@ exports.getAlertById = async (id) => {
     return alert;
 };
 
-exports.listAlerts = async (user = {}) => {
+exports.listAlerts = async () => {
     return alertModel.listAlerts();
 };
 

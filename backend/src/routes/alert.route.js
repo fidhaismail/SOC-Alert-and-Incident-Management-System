@@ -3,16 +3,17 @@ const router = express.Router();
 
 const alertController = require('../controllers/alert.controller');
 const auth = require('../middleware/auth.middleware');
-const { writeLimiter } = require("../middleware/rateLimit.middleware");
+const role = require('../middleware/role.middleware');
+const { readLimiter, writeLimiter } = require("../middleware/rateLimit.middleware");
 
 // create alert
 router.post('/alerts', alertController.createAlert);
 
 // list alerts
-router.get('/alerts', auth, alertController.listAlerts);
+router.get('/alerts', readLimiter, auth, role(["Analyst", "Manager", "Administrator"]), alertController.listAlerts);
 
 // get alert by id
-router.get('/alerts/:id', auth, alertController.getAlertById);
+router.get('/alerts/:id', readLimiter, auth, role(["Analyst", "Manager", "Administrator"]), alertController.getAlertById);
 
 // update alert status
 router.put('/alerts/:id/status', writeLimiter, auth, alertController.updateAlertStatus);
