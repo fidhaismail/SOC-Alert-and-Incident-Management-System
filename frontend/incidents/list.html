@@ -24,12 +24,12 @@
         <select id="assignAnalyst" class="select"></select>
         <button id="assignBtn" class="btn btn-primary">Assign Analyst (Manager)</button>
       </div>
-      <div class="row" id="linkAssetRow" style="margin-top:8px">
+      <div class="row" style="margin-top:8px">
         <select id="assetIncident" class="select"></select>
         <select id="assetSelect" class="select"></select>
         <button id="linkAssetBtn" class="btn btn-warn">Link Asset</button>
       </div>
-      <div class="row" id="addResponseRow" style="margin-top:8px">
+      <div class="row" style="margin-top:8px">
         <select id="respIncident" class="select"></select>
         <input id="respType" class="input" placeholder="Action type" />
         <input id="respDesc" class="input" placeholder="Action description" />
@@ -40,13 +40,6 @@
   <script src="/shared/app.js"></script>
   <script>
     SOC.requireAuth(); SOC.setActiveNav(); SOC.applyRoleNav();
-    const canManageAssetsAndResponses = ['Analyst','Administrator'].includes(SOC.state.user?.role);
-    if(!canManageAssetsAndResponses){
-      const linkAssetRow=document.getElementById('linkAssetRow');
-      const addResponseRow=document.getElementById('addResponseRow');
-      if(linkAssetRow) linkAssetRow.classList.add('hidden');
-      if(addResponseRow) addResponseRow.classList.add('hidden');
-    }
     let all=[],page=1,assets=[];
     function filtered(){ const q=document.getElementById('q').value.toLowerCase().trim(); const pri=document.getElementById('pri').value; const st=document.getElementById('st').value;
       return all.filter(i=>(!q||String(i.incident_id).includes(q)||String(i.title).toLowerCase().includes(q))&&(!pri||i.priority===pri)&&(!st||i.incident_status===st)); }
