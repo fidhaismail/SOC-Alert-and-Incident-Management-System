@@ -13,61 +13,16 @@
 .toast-wrap{position:fixed;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px;z-index:99}.toast{padding:10px 12px;border-radius:8px;color:#fff;min-width:220px;box-shadow:0 4px 14px rgba(0,0,0,.2)}.toast.info{background:#2563eb}.toast.success{background:var(--ok)}.toast.error{background:var(--danger)}
 .form-title{margin:0 0 8px 0}.small{font-size:12px}
 .login-panel {
-  width: 100%;
-  max-width: 380px;
+  max-width: 340px;
+  margin: 80px auto;
   padding: 24px;
-  margin: 60px auto;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.08);
-}
-
-.login-panel .form-title {
-  text-align: center;
-  margin-bottom: 12px;
-}
-
-.login-panel .row {
-  flex-direction: column;
-  gap: 10px;
 }
 
 .login-panel .input {
-  padding: 8px 10px;
-  font-size: 14px;
-}
-
-.login-panel .btn {
-  padding: 8px 10px;
-  font-size: 14px;
-  margin-top: 6px;
+  border-radius: 4px;
 }
 
 .login-panel .btn-primary {
+  border-radius: 4px;
   height: 36px;
-}
-
-.login-panel #err {
-  text-align: center;
-  margin-top: 6px;
-}
-.input:focus {
-  outline: none;
-  border: 1px solid var(--primary);
-}
-.login-panel .input {
-  padding: 10px;
-  font-size: 14px;
-  border-radius: 4px;          /* ↓ less rounded */
-  border: 1px solid #9ca3af;   /* stronger border */
-  background: #fff;
-}
-
-.login-panel .btn-primary {
-  border-radius: 4px;          /* match inputs */
-  height: 36px;
-  font-weight: 500;
-}
-
-.login-panel .input::placeholder {
-  color: #6b7280;
-  opacity: 1;
 }
