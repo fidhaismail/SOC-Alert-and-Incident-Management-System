@@ -46,6 +46,7 @@
 
     getUsers:()=>request('/users').then(r=>r||[]),
     createUser:(payload)=>request('/users',{method:'POST',body:JSON.stringify(payload)}),
+    updateUser:(id,payload)=>request('/users/'+id,{method:'PUT',body:JSON.stringify(payload)}),
     deleteUser:(id)=>request('/users/'+id,{method:'DELETE'}),
     getAnalysts:()=>request('/analysts').then(r=>r||[]),
   };
