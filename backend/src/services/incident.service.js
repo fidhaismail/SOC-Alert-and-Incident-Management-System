@@ -1,6 +1,13 @@
 const alertModel = require('../models/alert.model');
 const incidentModel = require('../models/incident.model');
 const logModel = require('../models/log.model');
+const VALID_INCIDENT_STATUSES = ["Open", "In Progress", "Resolved", "Closed"];
+
+const createServiceError = (message, statusCode) => {
+    const error = new Error(message);
+    error.statusCode = statusCode;
+    return error;
+};
 
 exports.convertAlertToIncident = async (alert_id) => {
     const alert = await alertModel.getAlertById(alert_id);
@@ -59,5 +66,47 @@ exports.assignAnalystToIncident = async (incident_id,analyst_id,manager_id) =>{
     });
     
     return result;
+};
+
+exports.updateIncidentStatus = async (incident_id, status, user) => {
+    if (!status) {
+        throw createServiceError("Status is required", 400);
+    }
+
+    if (!VALID_INCIDENT_STATUSES.includes(status)) {
+        throw createServiceError("Invalid incident status", 400);
+    }
+
+    const incident = await incidentModel.getIncidentById(incident_id);
+    if (!incident) {
+        throw createServiceError("Incident not found", 404);
+    }
+
+    if (!user || !user.role || !user.user_id) {
+        throw createServiceError("Unauthorized", 401);
+    }
+
+    const isAnalyst = user.role === "Analyst";
+    const isManager = user.role === "Manager";
+    const isAdministrator = user.role === "Administrator";
+
+    if (!isAnalyst && !isManager && !isAdministrator) {
+        throw createServiceError("Access denied", 403);
+    }
+
+    if (isAnalyst && Number(incident.assigned_analyst_id) !== Number(user.user_id)) {
+        throw createServiceError("Access denied", 403);
+    }
+
+    const updatedIncident = await incidentModel.updateIncidentStatus(incident_id, status);
+
+    await logModel.insertLog({
+        incident_id: updatedIncident.incident_id,
+        user_id: user.user_id,
+        action_type: "UPDATE_INCIDENT_STATUS",
+        description: `Incident ${incident_id} status changed from ${incident.incident_status} to ${status}`
+    });
+
+    return updatedIncident;
 };
    

@@ -19,6 +19,12 @@
       <h3 style="margin-top:0">Incident Detail</h3>
       <div id="detail" class="muted">Select an incident to view details.</div>
       <hr />
+      <div class="row" style="margin-bottom:8px">
+        <select id="detailStatus" class="select">
+          <option>Open</option><option>In Progress</option><option>Resolved</option><option>Closed</option>
+        </select>
+        <button id="detailStatusBtn" class="btn btn-primary">Update Status</button>
+      </div>
       <div class="row" data-role="Manager">
         <select id="assignIncident" class="select"></select>
         <select id="assignAnalyst" class="select"></select>
@@ -40,7 +46,8 @@
   <script src="/shared/app.js"></script>
   <script>
     SOC.requireAuth(); SOC.setActiveNav(); SOC.applyRoleNav();
-    let all=[],page=1,assets=[];
+    let all=[],page=1,assets=[],selectedIncidentId=null;
+    const incidentStatuses=['Open','In Progress','Resolved','Closed'];
     function filtered(){ const q=document.getElementById('q').value.toLowerCase().trim(); const pri=document.getElementById('pri').value; const st=document.getElementById('st').value;
       return all.filter(i=>(!q||String(i.incident_id).includes(q)||String(i.title).toLowerCase().includes(q))&&(!pri||i.priority===pri)&&(!st||i.incident_status===st)); }
     function fillSelect(id,items,label,value){ const s=document.getElementById(id); s.innerHTML=items.map(x=>`<option value='${x[value]}'>${x[label]}</option>`).join(''); }
@@ -48,7 +55,12 @@
       document.getElementById('tb').innerHTML = p.items.length ? p.items.map(i=>`<tr>
         <td>${i.incident_id}</td><td>${SOC.esc(i.title)}</td>
         <td><span class='badge sev-${SOC.esc(i.priority)}'>${SOC.esc(i.priority)}</span></td>
-        <td><span class='badge status-${SOC.esc(i.incident_status)}'>${SOC.esc(i.incident_status)}</span></td>
+        <td>
+          <span class='badge status-${SOC.esc(i.incident_status)}'>${SOC.esc(i.incident_status)}</span>
+          <select class='select incident-status-select' data-incident-id='${i.incident_id}' style='margin-top:6px'>
+            ${incidentStatuses.map(s=>`<option value="${SOC.esc(s)}" ${i.incident_status===s?'selected':''}>${SOC.esc(s)}</option>`).join('')}
+          </select>
+        </td>
         <td>${SOC.esc(i.assigned_analyst_name||'-')}</td>
         <td><button class='btn btn-secondary view-btn' data-incident-id='${i.incident_id}'>View</button></td>
       </tr>`).join('') : '<tr><td colspan="6" class="muted">No incidents found</td></tr>';
@@ -61,12 +73,18 @@
     async function viewIncident(id){
       try{
         const [inc,resp,as]=await Promise.all([SOC.api.getIncident(id),SOC.api.getResponsesByIncident(id),SOC.api.getAssetsByIncident(id)]);
+        selectedIncidentId=inc.incident_id;
+        document.getElementById('detailStatus').value=inc.incident_status;
         document.getElementById('detail').innerHTML=`
           <div><b>#${inc.incident_id}</b> ${SOC.esc(inc.title)}</div>
           <div class='muted small'>Status: ${SOC.esc(inc.incident_status)} | Priority: ${SOC.esc(inc.priority)} | Assigned: ${SOC.esc(inc.assigned_analyst_name||inc.assigned_analyst_id||'-')}</div>
           <div style='margin-top:8px'><b>Assets:</b> ${as.length?as.map(x=>SOC.esc(x.asset_name)).join(', '):'None'}</div>
           <div style='margin-top:8px'><b>Response Timeline:</b>${resp.length?resp.map(r=>`<div class='small'>- [${SOC.esc(r.action_type)}] ${SOC.esc(r.action_description)}</div>`).join(''):' <span class="muted">No actions</span>'}</div>`;
       }catch(e){document.getElementById('detail').textContent=e.message;}
+    }
+    async function updateIncidentStatus(id,status){
+      try{ await SOC.api.updateIncidentStatus(id,status); SOC.showToast('Incident status updated','success'); await load(); if(selectedIncidentId) await viewIncident(selectedIncidentId); }
+      catch(e){ SOC.showToast(e.message,'error'); await load(); }
     }
     async function load(){ try{ const [inc,a]=await Promise.all([SOC.api.getIncidents(),SOC.api.getAssets()]); all=inc; assets=a; render(); const analysts=await SOC.api.getAnalysts().catch(()=>[]); fillSelect('assignAnalyst',analysts.map(x=>({id:x.user_id,name:`#${x.user_id} ${x.user_name}`})),'name','id'); }
       catch(e){document.getElementById('tb').innerHTML=`<tr><td colspan='6'>${SOC.esc(e.message)}</td></tr>`;} }
@@ -88,8 +106,14 @@
       try{ await SOC.api.createResponse({incident_id,action_type,action_description}); SOC.showToast('Response added','success'); document.getElementById('respType').value='';document.getElementById('respDesc').value=''; }
       catch(e){ SOC.showToast(e.message,'error'); }
     });
+    document.getElementById('detailStatusBtn').addEventListener('click', async ()=>{
+      const status=document.getElementById('detailStatus').value;
+      if(!selectedIncidentId){ SOC.showToast('Select an incident first','error'); return; }
+      await updateIncidentStatus(selectedIncidentId,status);
+    });
     ['q','pri','st'].forEach(id=>document.getElementById(id).addEventListener(id==='q'?'input':'change',()=>{page=1;render();}));
     document.getElementById('tb').addEventListener('click',(e)=>{ const btn=e.target.closest('.view-btn'); if(!btn) return; const id=Number(btn.getAttribute('data-incident-id')); if(id) viewIncident(id); });
+    document.getElementById('tb').addEventListener('change', async (e)=>{ const sel=e.target.closest('.incident-status-select'); if(!sel) return; const id=Number(sel.getAttribute('data-incident-id')); const status=sel.value; if(id&&status) await updateIncidentStatus(id,status); });
     document.getElementById('prev').addEventListener('click',()=>{page--;render();});
     document.getElementById('next').addEventListener('click',()=>{page++;render();});
     load();

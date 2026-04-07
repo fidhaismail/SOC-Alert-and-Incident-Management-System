@@ -26,11 +26,13 @@
     getAlerts:()=>request('/api/v1/alerts').then(r=>r.data||[]),
     getAlertById:(id)=>request('/api/v1/alerts/'+id).then(r=>r.data||null),
     createAlert:(payload)=>request('/api/v1/alerts',{method:'POST',body:JSON.stringify(payload)}),
+    updateAlertStatus:(id,status)=>request('/api/v1/alerts/'+id+'/status',{method:'PUT',body:JSON.stringify({status})}),
     convertAlert:(id)=>request('/api/v1/alerts/'+id+'/convert',{method:'POST'}),
     linkAlertIncident:(alert_id,incident_id)=>request('/api/v1/alerts/assign',{method:'PUT',body:JSON.stringify({alert_id,incident_id})}),
 
     getIncidents:()=>request('/api/v1/incidents').then(r=>r.data||[]),
     getIncident:(id)=>request('/api/v1/incidents/'+id).then(r=>r.data||null),
+    updateIncidentStatus:(id,status)=>request('/api/v1/incidents/'+id+'/status',{method:'PUT',body:JSON.stringify({status})}),
     assignAnalyst:(incident_id,analyst_id)=>request('/api/assign',{method:'POST',body:JSON.stringify({incident_id,analyst_id})}),
 
     getAssets:()=>request('/assets').then(r=>r||[]),

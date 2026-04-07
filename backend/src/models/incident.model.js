@@ -39,3 +39,14 @@ exports.assignAnalystToIncident = async (incident_id,analyst_id) => {
         `;
     const result = await db.query(query,[analyst_id,incident_id]);
 };
+
+exports.updateIncidentStatus = async (incident_id, incident_status) => {
+    const result = await db.query(
+        `UPDATE incident
+         SET incident_status = $1
+         WHERE incident_id = $2
+         RETURNING *`,
+        [incident_status, incident_id]
+    );
+    return result.rows.length ? result.rows[0] : null;
+};

@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 
 const alertController = require('../controllers/alert.controller');
+const auth = require('../middleware/auth.middleware');
 
 // create alert
 router.post('/alerts', alertController.createAlert);
@@ -14,5 +15,8 @@ router.get('/alerts/:id', alertController.getAlertById);
 
 // assign incident to alert
 router.put('/alerts/assign', alertController.assignIncidentToAlert);
+
+// update alert status
+router.put('/alerts/:id/status', auth, alertController.updateAlertStatus);
 
 module.exports = router;

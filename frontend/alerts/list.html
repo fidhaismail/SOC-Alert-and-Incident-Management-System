@@ -24,6 +24,7 @@
   <script>
     SOC.requireAuth(); SOC.setActiveNav();
     let all=[],page=1;
+    const alertStatuses=['New','In Progress','Closed'];
     function filtered(){
       const q=document.getElementById('q').value.toLowerCase().trim();
       const sev=document.getElementById('sev').value; const st=document.getElementById('st').value;
@@ -37,7 +38,12 @@
           <td>${a.alert_id}</td>
           <td><span class="badge sev-${SOC.esc(a.severity_level)}">${SOC.esc(a.severity_level)}</span></td>
           <td>${SOC.esc(a.alert_description)}</td>
-          <td><span class="badge status-${SOC.esc(a.status)}">${SOC.esc(a.status)}</span></td>
+          <td>
+            <span class="badge status-${SOC.esc(a.status)}">${SOC.esc(a.status)}</span>
+            <select class="select alert-status-select" data-alert-id="${a.alert_id}" style="margin-top:6px">
+              ${alertStatuses.map(s=>`<option value="${SOC.esc(s)}" ${a.status===s?'selected':''}>${SOC.esc(s)}</option>`).join('')}
+            </select>
+          </td>
           <td>${a.incident_id?`#${a.incident_id}`:'-'}</td>
           <td>
             <button class="btn btn-warn esc-btn" data-alert-id="${a.alert_id}">Escalate</button>
@@ -50,12 +56,14 @@
     }
     async function load(){ try{all=await SOC.api.getAlerts(); render();}catch(e){document.getElementById('tb').innerHTML=`<tr><td colspan="6">${SOC.esc(e.message)}</td></tr>`;} }
     async function convertAlert(id){ try{await SOC.api.convertAlert(id); SOC.showToast('Alert escalated','success'); load();}catch(e){SOC.showToast(e.message,'error');} }
+    async function updateStatus(id,status){ try{ await SOC.api.updateAlertStatus(id,status); SOC.showToast('Alert status updated','success'); load(); }catch(e){ SOC.showToast(e.message,'error'); load(); } }
     function prefillLink(alertId){ document.getElementById('linkAlertId').value=alertId; document.getElementById('linkIncidentId').focus(); }
     async function doLink(){ const alert_id=Number(document.getElementById('linkAlertId').value); const incident_id=Number(document.getElementById('linkIncidentId').value); if(!alert_id||!incident_id){SOC.showToast('Provide alert and incident ids','error'); return;} try{await SOC.api.linkAlertIncident(alert_id,incident_id); SOC.showToast('Linked successfully','success'); document.getElementById('linkAlertId').value=''; document.getElementById('linkIncidentId').value=''; load();}catch(e){SOC.showToast(e.message,'error');} }
     document.getElementById('q').addEventListener('input',()=>{page=1;render();});
     document.getElementById('sev').addEventListener('change',()=>{page=1;render();});
     document.getElementById('st').addEventListener('change',()=>{page=1;render();});
     document.getElementById('tb').addEventListener('click',(e)=>{ const escBtn=e.target.closest('.esc-btn'); if(escBtn){ const id=Number(escBtn.getAttribute('data-alert-id')); if(id) convertAlert(id); return; } const lpBtn=e.target.closest('.link-prefill-btn'); if(lpBtn){ const id=Number(lpBtn.getAttribute('data-alert-id')); if(id) prefillLink(id); } });
+    document.getElementById('tb').addEventListener('change',(e)=>{ const sel=e.target.closest('.alert-status-select'); if(!sel) return; const id=Number(sel.getAttribute('data-alert-id')); const status=sel.value; if(id&&status) updateStatus(id,status); });
     document.getElementById('prev').addEventListener('click',()=>{page--;render();});
     document.getElementById('next').addEventListener('click',()=>{page++;render();});
     document.getElementById('linkBtn').addEventListener('click',doLink);

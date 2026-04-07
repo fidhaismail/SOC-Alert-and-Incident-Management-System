@@ -74,3 +74,21 @@ exports.assignAnalystToIncident = async (req,res) => {
         });
     }
 };
+
+exports.updateIncidentStatus = async (req, res) => {
+    try {
+        const updatedIncident = await incidentService.updateIncidentStatus(
+            req.params.id,
+            req.body.status,
+            req.user
+        );
+        res.status(200).json({
+            message: "Incident status updated successfully",
+            data: updatedIncident
+        });
+    } catch (err) {
+        res.status(err.statusCode || 500).json({
+            message: err.message
+        });
+    }
+};
