@@ -98,13 +98,14 @@ exports.updateIncidentStatus = async (incident_id, status, user) => {
         throw createServiceError("Access denied", 403);
     }
 
+    const oldStatus = incident.incident_status;
     const updatedIncident = await incidentModel.updateIncidentStatus(incident_id, status);
 
     await logModel.insertLog({
         incident_id: updatedIncident.incident_id,
         user_id: user.user_id,
         action_type: "UPDATE_INCIDENT_STATUS",
-        description: `Incident ${incident_id} status changed from ${incident.incident_status} to ${status}`
+        description: `Incident ${incident_id} status changed from ${oldStatus} to ${status}`
     });
 
     return updatedIncident;

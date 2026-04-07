@@ -99,13 +99,14 @@ exports.updateAlertStatus = async (alert_id, status, user) => {
         }
     }
 
+    const oldStatus = alert.status;
     const updatedAlert = await alertModel.updateAlertStatus(alert_id, status);
 
     await logModel.insertLog({
         incident_id: updatedAlert.incident_id || null,
         user_id: user.user_id,
         action_type: "UPDATE_ALERT_STATUS",
-        description: `Alert ${alert_id} status changed from ${alert.status} to ${status}`
+        description: `Alert ${alert_id} status changed from ${oldStatus} to ${status}`
     });
 
     return updatedAlert;
