@@ -39,9 +39,7 @@ exports.getAlertById = async (id) => {
 };
 
 exports.listAlerts = async (user = {}) => {
-    const { user_id, role } = user;
-    const effectiveRole = await resolveRole(user_id, role);
-    return alertModel.listAlerts({ user_id, role: effectiveRole });
+    return alertModel.listAlerts();
 };
 
 exports.assignIncidentToAlert = async (alert_id, incident_id) => {

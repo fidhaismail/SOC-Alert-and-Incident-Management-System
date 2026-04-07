@@ -9,10 +9,10 @@ const { writeLimiter } = require("../middleware/rateLimit.middleware");
 router.post('/alerts', alertController.createAlert);
 
 // list alerts
-router.get('/alerts', alertController.listAlerts);
+router.get('/alerts', auth, alertController.listAlerts);
 
 // get alert by id
-router.get('/alerts/:id', alertController.getAlertById);
+router.get('/alerts/:id', auth, alertController.getAlertById);
 
 // update alert status
 router.put('/alerts/:id/status', writeLimiter, auth, alertController.updateAlertStatus);
