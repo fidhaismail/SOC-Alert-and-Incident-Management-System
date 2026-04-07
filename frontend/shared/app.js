@@ -16,15 +16,7 @@
     return '/index.html';
   }
   function authHeaders(){ const t=localStorage.getItem('token'); return t?{Authorization:t}:{ }; }
-  function getErrorMessage(data,fallback){
-    if(!data) return fallback;
-    if(Array.isArray(data.errors)&&data.errors.length){
-      return data.errors.map(err=>err&& (err.message||err.msg||err.error||String(err))).filter(Boolean).join(', ')||fallback;
-    }
-    if(data.errors&&typeof data.errors==='string') return data.errors;
-    return data.message||data.error||fallback;
-  }
-  async function request(path,opt={}){ const headers=Object.assign({'Content-Type':'application/json'},authHeaders(),opt.headers||{}); const res=await fetch(API_BASE+path,Object.assign({},opt,{headers})); let data=null; try{data=await res.json()}catch{} if(res.status===401){ const reason=getErrorMessage(data,'Unauthorized'); clearSession(); location.href='/login.html'; throw new Error(reason); } if(!res.ok) throw new Error(getErrorMessage(data,`HTTP ${res.status}`)); return data; }
+  async function request(path,opt={}){ const headers=Object.assign({'Content-Type':'application/json'},authHeaders(),opt.headers||{}); const res=await fetch(API_BASE+path,Object.assign({},opt,{headers})); let data=null; try{data=await res.json()}catch{} if(res.status===401){ const reason=(data&& (data.message||data.error))||'Unauthorized'; clearSession(); location.href='/login.html'; throw new Error(reason); } if(!res.ok) throw new Error((data&& (data.message||data.error))||`HTTP ${res.status}`); return data; }
 
   async function login(user_name,password){ const data=await request('/auth/login',{method:'POST',body:JSON.stringify({user_name,password})}); localStorage.setItem('token',data.token); state.token=data.token; const payload=parseJwt(data.token)||{}; setUser({user_id:payload.user_id,role:payload.role}); return Object.assign({},data,{redirectTo:roleLanding(payload.role)}); }
   function logout(){ clearSession(); location.href='/login.html'; }
@@ -61,7 +53,6 @@
 
     getUsers:()=>request('/users').then(r=>r||[]),
     createUser:(payload)=>request('/users',{method:'POST',body:JSON.stringify(payload)}),
-    updateUser:(id,payload)=>request('/users/'+id,{method:'PUT',body:JSON.stringify(payload)}),
     deleteUser:(id)=>request('/users/'+id,{method:'DELETE'}),
     getAnalysts:()=>request('/analysts').then(r=>r||[]),
   };
