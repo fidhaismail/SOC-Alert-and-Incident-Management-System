@@ -18,7 +18,7 @@ router.get("/", async (req, res) => {
 });
 
 // POST create response action
-router.post("/", writeLimiter, auth, role("Analyst"), async (req, res) => {
+router.post("/", writeLimiter, auth, role(["Analyst", "Administrator"]), async (req, res) => {
   try {
     const { incident_id, action_type, action_description } = req.body;
 

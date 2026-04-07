@@ -12,21 +12,7 @@ router.get('/incidents/:id', incidentController.getIncidentById);
 router.put('/incidents/:id/status', writeLimiter, auth, incidentController.updateIncidentStatus);
 
 // convert alert → incident
-router.post(
-  '/alerts/:id/convert',
-  writeLimiter,
-  auth,
-  role("Analyst", {
-    deniedMessage: (req) => {
-      const userRole = req.user?.role;
-      if (userRole === "Manager" || userRole === "Administrator") {
-        return "Access denied: Only analysts can convert alerts to incidents";
-      }
-      return "Access denied";
-    }
-  }),
-  incidentController.convertAlert
-);
+router.post('/alerts/:id/convert', writeLimiter, auth, role(["Analyst", "Administrator"]), incidentController.convertAlert);
 
 
 

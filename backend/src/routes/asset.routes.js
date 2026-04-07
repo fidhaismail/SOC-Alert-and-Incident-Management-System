@@ -39,7 +39,7 @@ router.post("/", writeLimiter, auth, role("Analyst"), async (req, res) => {
   }
 });
 // POST link asset to incident
-router.post("/link-incident", writeLimiter, auth, role("Analyst"), async (req, res) => {
+router.post("/link-incident", writeLimiter, auth, role(["Analyst", "Administrator"]), async (req, res) => {
   try {
     const { incident_id, asset_id } = req.body;
 

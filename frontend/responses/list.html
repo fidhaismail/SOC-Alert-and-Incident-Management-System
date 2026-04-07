@@ -11,7 +11,7 @@
 <script src="/shared/app.js"></script>
 <script>
 SOC.requireAuth(); SOC.setActiveNav();
-const canAddResponse=SOC.state.user?.role==='Analyst';
+const canAddResponse=['Analyst','Administrator'].includes(SOC.state.user?.role);
 if(!canAddResponse){
   const form=document.getElementById('f');
   if(form) form.classList.add('hidden');
