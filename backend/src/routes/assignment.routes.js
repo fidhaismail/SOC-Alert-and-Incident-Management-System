@@ -5,6 +5,9 @@ const role= require("../middleware/role.middleware");
 
 const {assignAnalyst} = require("../controllers/assignment.controller");
 
-//only manager can assign
-router.post("/assign",auth,role("Manager"),assignAnalyst);
+// Backward-compatible assignment endpoint
+router.post("/assign",auth,role(["Manager","Administrator"]),assignAnalyst);
+
+// SRS assignment endpoint
+router.post("/v1/assignments",auth,role(["Manager","Administrator"]),assignAnalyst);
 module.exports = router;

@@ -11,18 +11,23 @@
   <div class="main">
     <div class="header-row"><h2>Security Alerts</h2><div class="row" style="max-width:700px"><input id="q" class="input" placeholder="Search" /><select id="sev" class="select"><option value="">All severities</option><option>Low</option><option>Medium</option><option>High</option><option>Critical</option></select><select id="st" class="select"><option value="">All status</option><option>New</option><option>In Progress</option><option>Closed</option></select></div></div>
     <div class="panel table-wrap">
-      <table class="table"><thead><tr><th>ID</th><th>Severity</th><th>Description</th><th>Status</th><th>Incident</th><th>Actions</th></tr></thead><tbody id="tb"><tr><td colspan="6" class="muted">Loading...</td></tr></tbody></table>
+      <table class="table"><thead><tr><th>ID</th><th>Severity</th><th>Description</th><th>Status</th><th>Assignee</th><th>Incident</th><th>Actions</th></tr></thead><tbody id="tb"><tr><td colspan="7" class="muted">Loading...</td></tr></tbody></table>
       <div class="row" style="margin-top:8px">
         <input id="linkAlertId" class="input" type="number" min="1" placeholder="Alert ID to link" />
         <input id="linkIncidentId" class="input" type="number" min="1" placeholder="Incident ID" />
         <button id="linkBtn" class="btn btn-secondary">Link Alert → Incident</button>
+      </div>
+      <div class="row" style="margin-top:8px" data-role="Manager,Administrator">
+        <select id="assignAlert" class="select"></select>
+        <select id="assignAnalyst" class="select"></select>
+        <button id="assignBtn" class="btn btn-primary">Assign/Reassign Analyst</button>
       </div>
       <div class="header-row" style="margin-top:8px"><button id="prev" class="btn btn-secondary">Prev</button><span id="pg" class="muted"></span><button id="next" class="btn btn-secondary">Next</button></div>
     </div>
   </div>
   <script src="/shared/app.js"></script>
   <script>
-    SOC.requireAuth(); SOC.setActiveNav();
+    SOC.requireAuth(); SOC.setActiveNav(); SOC.applyRoleNav();
     let all=[],page=1;
     const alertStatuses=['New','In Progress','Closed'];
     function filtered(){
@@ -33,7 +38,7 @@
     function render(){
       const data=filtered().sort((a,b)=>b.alert_id-a.alert_id); const p=SOC.paginate(data,page,SOC.state.perPage); page=p.page;
       const tb=document.getElementById('tb');
-      if(!p.items.length){tb.innerHTML='<tr><td colspan="6" class="muted">No alerts found</td></tr>';} else {
+      if(!p.items.length){tb.innerHTML='<tr><td colspan="7" class="muted">No alerts found</td></tr>';} else {
         tb.innerHTML=p.items.map(a=>`<tr>
           <td>${a.alert_id}</td>
           <td><span class="badge sev-${SOC.esc(a.severity_level)}">${SOC.esc(a.severity_level)}</span></td>
@@ -44,6 +49,7 @@
               ${alertStatuses.map(s=>`<option value="${SOC.esc(s)}" ${a.status===s?'selected':''}>${SOC.esc(s)}</option>`).join('')}
             </select>
           </td>
+          <td>${SOC.esc(a.assigned_analyst_name||a.assigned_analyst_id||'-')}</td>
           <td>${a.incident_id?`#${a.incident_id}`:'-'}</td>
           <td>
             <button class="btn btn-warn esc-btn" data-alert-id="${a.alert_id}">Escalate</button>
@@ -51,14 +57,43 @@
           </td>
         </tr>`).join('');
       }
+      const alertOpts=all.map(a=>({id:a.alert_id,name:`#${a.alert_id} ${a.alert_description.slice(0,30)}`}));
+      const assignAlert=document.getElementById('assignAlert');
+      assignAlert.innerHTML=alertOpts.map(x=>`<option value='${x.id}'>${SOC.esc(x.name)}</option>`).join('');
       document.getElementById('pg').textContent=`Page ${p.page}/${p.total}`;
       document.getElementById('prev').disabled=p.page<=1; document.getElementById('next').disabled=p.page>=p.total;
     }
-    async function load(){ try{all=await SOC.api.getAlerts(); render();}catch(e){document.getElementById('tb').innerHTML=`<tr><td colspan="6">${SOC.esc(e.message)}</td></tr>`;} }
+    async function load(){
+      try{
+        const [alerts,analysts]=await Promise.all([
+          SOC.api.getAlerts(),
+          SOC.api.getAnalysts().catch(()=>[])
+        ]);
+        all=alerts;
+        const assignAnalyst=document.getElementById('assignAnalyst');
+        assignAnalyst.innerHTML=analysts.map(x=>`<option value='${x.user_id}'>#${x.user_id} ${SOC.esc(x.user_name)}</option>`).join('');
+        render();
+      }catch(e){
+        document.getElementById('tb').innerHTML=`<tr><td colspan="7">${SOC.esc(e.message)}</td></tr>`;
+      }
+    }
     async function convertAlert(id){ try{await SOC.api.convertAlert(id); SOC.showToast('Alert escalated','success'); load();}catch(e){SOC.showToast(e.message,'error');} }
     async function updateStatus(id,status){ try{ await SOC.api.updateAlertStatus(id,status); SOC.showToast('Alert status updated','success'); }catch(e){ SOC.showToast(e.message,'error'); }finally{ load(); } }
     function prefillLink(alertId){ document.getElementById('linkAlertId').value=alertId; document.getElementById('linkIncidentId').focus(); }
     async function doLink(){ const alert_id=Number(document.getElementById('linkAlertId').value); const incident_id=Number(document.getElementById('linkIncidentId').value); if(!alert_id||!incident_id){SOC.showToast('Provide alert and incident ids','error'); return;} try{await SOC.api.linkAlertIncident(alert_id,incident_id); SOC.showToast('Linked successfully','success'); document.getElementById('linkAlertId').value=''; document.getElementById('linkIncidentId').value=''; load();}catch(e){SOC.showToast(e.message,'error');} }
+    async function assignAlert(){
+      if(!SOC.requireRole(['Manager','Administrator'])) return;
+      const record_id=Number(document.getElementById('assignAlert').value);
+      const analyst_id=Number(document.getElementById('assignAnalyst').value);
+      if(!record_id||!analyst_id){SOC.showToast('Select alert and analyst','error'); return;}
+      try{
+        await SOC.api.assignRecord('alert',record_id,analyst_id);
+        SOC.showToast('Analyst assignment updated','success');
+        load();
+      }catch(e){
+        SOC.showToast(e.message,'error');
+      }
+    }
     document.getElementById('q').addEventListener('input',()=>{page=1;render();});
     document.getElementById('sev').addEventListener('change',()=>{page=1;render();});
     document.getElementById('st').addEventListener('change',()=>{page=1;render();});
@@ -67,6 +102,7 @@
     document.getElementById('prev').addEventListener('click',()=>{page--;render();});
     document.getElementById('next').addEventListener('click',()=>{page++;render();});
     document.getElementById('linkBtn').addEventListener('click',doLink);
+    document.getElementById('assignBtn').addEventListener('click',assignAlert);
     load();
   </script>
 </body>
