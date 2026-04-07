@@ -7,7 +7,7 @@ const role = require('../middleware/role.middleware');
 const { readLimiter, writeLimiter } = require("../middleware/rateLimit.middleware");
 
 // create alert
-router.post('/alerts', alertController.createAlert);
+router.post('/alerts', writeLimiter, auth, role(["Analyst", "Manager", "Administrator"]), alertController.createAlert);
 
 // list alerts
 router.get('/alerts', readLimiter, auth, role(["Analyst", "Manager", "Administrator"]), alertController.listAlerts);
@@ -16,7 +16,7 @@ router.get('/alerts', readLimiter, auth, role(["Analyst", "Manager", "Administra
 router.get('/alerts/:id', readLimiter, auth, role(["Analyst", "Manager", "Administrator"]), alertController.getAlertById);
 
 // update alert status
-router.put('/alerts/:id/status', writeLimiter, auth, alertController.updateAlertStatus);
+router.put('/alerts/:id/status', writeLimiter, auth, role(["Analyst", "Manager", "Administrator"]), alertController.updateAlertStatus);
 
 // assign incident to alert
 router.put('/alerts/assign', alertController.assignIncidentToAlert);
