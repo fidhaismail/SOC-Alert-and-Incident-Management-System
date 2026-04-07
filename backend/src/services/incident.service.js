@@ -1,7 +1,6 @@
 const alertModel = require('../models/alert.model');
 const incidentModel = require('../models/incident.model');
 const logModel = require('../models/log.model');
-const resolveRole = require('../utils/resolveRole');
 
 exports.convertAlertToIncident = async (alert_id) => {
     const alert = await alertModel.getAlertById(alert_id);
@@ -40,10 +39,8 @@ exports.getIncidentById = async (id) => {
     return incident;
 };
 
-exports.listIncidents = async (user = {}) => {
-    const { user_id, role } = user;
-    const effectiveRole = await resolveRole(user_id, role);
-    return incidentModel.listIncidents({ user_id, role: effectiveRole });
+exports.listIncidents = async () => {
+    return incidentModel.listIncidents();
 };
 
 exports.assignAnalystToIncident = async (incident_id,analyst_id,manager_id) =>{

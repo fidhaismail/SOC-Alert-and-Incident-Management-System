@@ -1,5 +1,4 @@
 const incidentService = require('../services/incident.service');
-const getRequestUser = require('../utils/requestUser');
 
 exports.convertAlert = async (req, res) => {
     try {
@@ -26,8 +25,7 @@ exports.convertAlert = async (req, res) => {
 
 exports.listIncidents = async (req, res) => {
     try {
-        const user = getRequestUser(req);
-        const incidents = await incidentService.listIncidents(user);
+        const incidents = await incidentService.listIncidents();
         res.status(200).json({
             message: "Incidents fetched successfully",
             data: incidents
