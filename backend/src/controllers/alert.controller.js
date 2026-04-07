@@ -67,3 +67,22 @@ exports.assignIncidentToAlert = async (req, res) => {
         });
     }
 };
+
+exports.updateAlertStatus = async (req, res) => {
+    try {
+        const updatedAlert = await alertService.updateAlertStatus(
+            req.params.id,
+            req.body.status,
+            req.user
+        );
+
+        res.status(200).json({
+            message: "Alert status updated successfully",
+            data: updatedAlert
+        });
+    } catch (err) {
+        res.status(err.statusCode || 500).json({
+            message: err.message
+        });
+    }
+};
