@@ -1,12 +1,7 @@
 const alertModel = require('../models/alert.model');
 const logModel = require('../models/log.model');
+const createServiceError = require('../utils/serviceError');
 const VALID_ALERT_STATUSES = ["New", "In Progress", "Closed"];
-
-const createServiceError = (message, statusCode) => {
-    const error = new Error(message);
-    error.statusCode = statusCode;
-    return error;
-};
 
 exports.createAlert = async (data) => {
 

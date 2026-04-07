@@ -1,13 +1,8 @@
 const alertModel = require('../models/alert.model');
 const incidentModel = require('../models/incident.model');
 const logModel = require('../models/log.model');
+const createServiceError = require('../utils/serviceError');
 const VALID_INCIDENT_STATUSES = ["Open", "In Progress", "Resolved", "Closed"];
-
-const createServiceError = (message, statusCode) => {
-    const error = new Error(message);
-    error.statusCode = statusCode;
-    return error;
-};
 
 exports.convertAlertToIncident = async (alert_id) => {
     const alert = await alertModel.getAlertById(alert_id);

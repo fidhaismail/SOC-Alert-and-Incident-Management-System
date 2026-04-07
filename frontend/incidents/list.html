@@ -57,7 +57,7 @@
         <td><span class='badge sev-${SOC.esc(i.priority)}'>${SOC.esc(i.priority)}</span></td>
         <td>
           <span class='badge status-${SOC.esc(i.incident_status)}'>${SOC.esc(i.incident_status)}</span>
-          <select class='select incident-status-select' data-incident-id='${i.incident_id}' style='margin-top:6px'>
+          <select class='select incident-status-select' data-incident-id='${i.incident_id}' aria-label='Update status for incident ${i.incident_id}' style='margin-top:6px'>
             ${incidentStatuses.map(s=>`<option value="${SOC.esc(s)}" ${i.incident_status===s?'selected':''}>${SOC.esc(s)}</option>`).join('')}
           </select>
         </td>

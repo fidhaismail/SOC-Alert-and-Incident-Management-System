@@ -40,7 +40,7 @@
           <td>${SOC.esc(a.alert_description)}</td>
           <td>
             <span class="badge status-${SOC.esc(a.status)}">${SOC.esc(a.status)}</span>
-            <select class="select alert-status-select" data-alert-id="${a.alert_id}" style="margin-top:6px">
+            <select class="select alert-status-select" data-alert-id="${a.alert_id}" aria-label="Update status for alert ${a.alert_id}" style="margin-top:6px">
               ${alertStatuses.map(s=>`<option value="${SOC.esc(s)}" ${a.status===s?'selected':''}>${SOC.esc(s)}</option>`).join('')}
             </select>
           </td>
