@@ -56,7 +56,7 @@
     }
     async function load(){ try{all=await SOC.api.getAlerts(); render();}catch(e){document.getElementById('tb').innerHTML=`<tr><td colspan="6">${SOC.esc(e.message)}</td></tr>`;} }
     async function convertAlert(id){ try{await SOC.api.convertAlert(id); SOC.showToast('Alert escalated','success'); load();}catch(e){SOC.showToast(e.message,'error');} }
-    async function updateStatus(id,status){ try{ await SOC.api.updateAlertStatus(id,status); SOC.showToast('Alert status updated','success'); load(); }catch(e){ SOC.showToast(e.message,'error'); load(); } }
+    async function updateStatus(id,status){ try{ await SOC.api.updateAlertStatus(id,status); SOC.showToast('Alert status updated','success'); }catch(e){ SOC.showToast(e.message,'error'); }finally{ load(); } }
     function prefillLink(alertId){ document.getElementById('linkAlertId').value=alertId; document.getElementById('linkIncidentId').focus(); }
     async function doLink(){ const alert_id=Number(document.getElementById('linkAlertId').value); const incident_id=Number(document.getElementById('linkIncidentId').value); if(!alert_id||!incident_id){SOC.showToast('Provide alert and incident ids','error'); return;} try{await SOC.api.linkAlertIncident(alert_id,incident_id); SOC.showToast('Linked successfully','success'); document.getElementById('linkAlertId').value=''; document.getElementById('linkIncidentId').value=''; load();}catch(e){SOC.showToast(e.message,'error');} }
     document.getElementById('q').addEventListener('input',()=>{page=1;render();});

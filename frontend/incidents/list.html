@@ -83,8 +83,9 @@
       }catch(e){document.getElementById('detail').textContent=e.message;}
     }
     async function updateIncidentStatus(id,status){
-      try{ await SOC.api.updateIncidentStatus(id,status); SOC.showToast('Incident status updated','success'); await load(); if(selectedIncidentId) await viewIncident(selectedIncidentId); }
-      catch(e){ SOC.showToast(e.message,'error'); await load(); }
+      try{ await SOC.api.updateIncidentStatus(id,status); SOC.showToast('Incident status updated','success'); }
+      catch(e){ SOC.showToast(e.message,'error'); }
+      finally{ await load(); if(selectedIncidentId) await viewIncident(selectedIncidentId); }
     }
     async function load(){ try{ const [inc,a]=await Promise.all([SOC.api.getIncidents(),SOC.api.getAssets()]); all=inc; assets=a; render(); const analysts=await SOC.api.getAnalysts().catch(()=>[]); fillSelect('assignAnalyst',analysts.map(x=>({id:x.user_id,name:`#${x.user_id} ${x.user_name}`})),'name','id'); }
       catch(e){document.getElementById('tb').innerHTML=`<tr><td colspan='6'>${SOC.esc(e.message)}</td></tr>`;} }
