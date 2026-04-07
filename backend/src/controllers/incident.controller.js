@@ -76,29 +76,3 @@ exports.assignAnalystToIncident = async (req,res) => {
         });
     }
 };
-
-exports.updateIncidentStatus = async (req, res) => {
-    try {
-        const user = getRequestUser(req);
-        const updatedIncident = await incidentService.updateIncidentStatus(
-            req.params.id,
-            req.body.status,
-            user
-        );
-        res.status(200).json({
-            message: "Incident status updated successfully",
-            data: updatedIncident
-        });
-    } catch (err) {
-        if (err.message === "Unauthorized to update this incident status") {
-            return res.status(403).json({ message: err.message });
-        }
-        if (err.message === "Incident not found") {
-            return res.status(404).json({ message: err.message });
-        }
-        if (err.message === "Invalid incident status") {
-            return res.status(400).json({ message: err.message });
-        }
-        res.status(500).json({ message: err.message });
-    }
-};

@@ -84,14 +84,3 @@ exports.assignIncidentToAlert = async (alert_id,incident_id) => {
         `;
     const result = await db.query(query,[incident_id,alert_id]);
 };
-
-exports.updateAlertStatus = async (alert_id, status) => {
-    const query = `
-        UPDATE alert
-        SET status = $1
-        WHERE alert_id = $2
-        RETURNING *;
-    `;
-    const result = await db.query(query, [status, alert_id]);
-    return result.rows[0] || null;
-};

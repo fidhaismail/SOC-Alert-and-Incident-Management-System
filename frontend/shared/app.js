@@ -35,11 +35,9 @@
     createAlert:(payload)=>request('/api/v1/alerts',{method:'POST',body:JSON.stringify(payload)}),
     convertAlert:(id)=>request('/api/v1/alerts/'+id+'/convert',{method:'POST'}),
     linkAlertIncident:(alert_id,incident_id)=>request('/api/v1/alerts/assign',{method:'PUT',body:JSON.stringify({alert_id,incident_id})}),
-    updateAlertStatus:(id,status)=>request('/api/v1/alerts/'+id+'/status',{method:'PUT',body:JSON.stringify({status})}).then(r=>r.data||null),
 
     getIncidents:()=>request('/api/v1/incidents').then(r=>r.data||[]),
     getIncident:(id)=>request('/api/v1/incidents/'+id).then(r=>r.data||null),
-    updateIncidentStatus:(id,status)=>request('/api/v1/incidents/'+id+'/status',{method:'PUT',body:JSON.stringify({status})}).then(r=>r.data||null),
     assignAnalyst:(incident_id,analyst_id)=>request('/api/assign',{method:'POST',body:JSON.stringify({incident_id,analyst_id})}),
 
     getAssets:()=>request('/assets').then(r=>r||[]),

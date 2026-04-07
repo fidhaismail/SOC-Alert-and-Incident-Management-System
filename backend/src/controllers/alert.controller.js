@@ -69,30 +69,3 @@ exports.assignIncidentToAlert = async (req, res) => {
         });
     }
 };
-
-exports.updateAlertStatus = async (req, res) => {
-    try {
-        const user = getRequestUser(req);
-        const updatedAlert = await alertService.updateAlertStatus(
-            req.params.id,
-            req.body.status,
-            user
-        );
-
-        res.status(200).json({
-            message: "Alert status updated successfully",
-            data: updatedAlert
-        });
-    } catch (err) {
-        if (err.message === "Unauthorized to update this alert status") {
-            return res.status(403).json({ message: err.message });
-        }
-        if (err.message === "Alert not found") {
-            return res.status(404).json({ message: err.message });
-        }
-        if (err.message === "Invalid alert status") {
-            return res.status(400).json({ message: err.message });
-        }
-        res.status(500).json({ message: err.message });
-    }
-};
