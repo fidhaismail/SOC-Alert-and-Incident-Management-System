@@ -1,7 +1,22 @@
-//routes expose functionality,without routes -> frontend cant access backend,routes=entry point to ur system
-const express= require("express");
-const router = express.Router();
-const { login }=require("../controllers/auth.controller");
+// routes expose backend functionality
 
-router.post("/login",login);
-module.exports=router;
+const express = require("express");
+
+const router = express.Router();
+
+const {
+    login
+} = require("../controllers/auth.controller");
+
+const {
+    writeLimiter
+} = require("../middleware/rateLimit.middleware");
+
+// login
+router.post(
+    "/login",
+    writeLimiter,
+    login
+);
+
+module.exports = router;

@@ -1,36 +1,49 @@
-const pool = require("../config/db");
-const logEntry = require("../utils/logger");
-exports.assignAnalyst = async (req,res) => {
-    const {incident_id,analyst_id} = req.body;
-    
-    try{
-        //check if incident exists
-        const incident = await pool.query(
-            "SELECT * FROM incident WHERE incident_id = $1",
-            [incident_id]
-        );
-        if(incident.rows.length==0){
-            return res.status(404).json({message: "Incident not found"});
-        }
-        if(incident.rows[0].assigned_analyst_id){
-            return res.status(400).json({message:"Already assigned"});
-        }
-        const analyst = await pool.query(
-            "SELECT * FROM app_user WHERE user_id = $1 AND role = 'Analyst'",[analyst_id]
-        );
-        if(analyst.rows.length==0){
-            return res.status(400).json({message:"Analyst not found"});
-        }
-        //assign analyst
-        await pool.query(
-            "UPDATE incident SET assigned_analyst_id = $1 WHERE incident_id = $2",
-            [analyst_id,incident_id]
-        );
-        await logEntry(req.user.user_id, incident_id, "ASSIGN", "Assigned analyst");
+const assignmentService =
+    require("../services/assignment.service");// this line imports the assignmentService module from the services directory. This module contains the business logic for assigning analysts to incidents, such as checking if the incident exists, verifying if the analyst is valid, and performing the assignment operation in the database. The assignmentService will be used in this controller to handle the logic related to assigning analysts to incidents when a request is made to the corresponding endpoint.
 
-        res.json({message : "Analyst assigned successfully"});
-    }catch(err){
-        console.error(err);
-        res.status(500).json({message: "Server error"});
+exports.assignAnalyst = async (
+    req,
+    res,
+    next
+) => {
+
+    const {
+        incident_id,
+        analyst_id
+    } = req.body;
+
+    try {
+
+        const result =
+            await assignmentService.assignAnalyst(
+                incident_id,
+                analyst_id,
+                req.user.user_id
+            );
+
+        res.json(result);
+
+    } catch (err) {
+
+        if (
+            err.message === "Incident not found"
+        ) {
+
+            return res.status(404).json({
+                message: err.message
+            });
+        }
+
+        if (
+            err.message === "Already assigned" ||
+            err.message === "Analyst not found"
+        ) {
+
+            return res.status(400).json({
+                message: err.message
+            });
+        }
+
+        next(err);
     }
 };

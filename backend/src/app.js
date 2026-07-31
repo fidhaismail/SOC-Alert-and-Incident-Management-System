@@ -11,8 +11,8 @@ const authRoutes = require('./routes/auth.routes');
 const testRoutes = require('./routes/test.routes');
 const assignmentRoutes = require('./routes/assignment.routes');
 const userRoutes = require('./routes/user.routes');
-const alertRoutes = require('./routes/alert.route');
-const incidentRoutes = require('./routes/incident.route');
+const alertRoutes = require('./routes/alert.routes');
+const incidentRoutes = require('./routes/incident.routes');
 const assetRoutes = require('./routes/asset.routes');
 const responseRoutes = require('./routes/response.routes');
 
@@ -23,14 +23,14 @@ app.get('/', (req, res) => {
 app.use('/auth', authRoutes);
 app.use('/test', testRoutes);
 app.use('/api', assignmentRoutes);
-app.use('/', userRoutes);
+app.use('/users', userRoutes);
 app.use('/api/v1', alertRoutes);
 app.use('/api/v1', incidentRoutes);
-app.use('/assets', assetRoutes);
-app.use('/responses', responseRoutes);
+app.use('/api/v1/assets', assetRoutes);
+app.use('/api/v1/responses', responseRoutes);
 
 const frontendPath = path.resolve(__dirname, "../../frontend");
-const apiPrefixes = ["/auth", "/test", "/api", "/assets", "/responses"];
+const apiPrefixes = ["/auth", "/test", "/api","/users"];
 app.use(express.static(frontendPath));
 
 app.get(/.*/, readLimiter, (req, res, next) => {

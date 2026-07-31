@@ -18,7 +18,24 @@
   </div>
   <script src="/shared/app.js"></script>
   <script>
-    if(localStorage.getItem('token')) location.href='/index.html';
+    const token = localStorage.getItem('token');
+
+if(token){
+   try{
+      const payload = JSON.parse(atob(token.split('.')[1]));
+
+      // token expiration check
+      if(payload.exp * 1000 > Date.now()){
+         location.href = '/index.html';
+      }
+      else{
+         localStorage.removeItem('token');
+      }
+   }
+   catch{
+      localStorage.removeItem('token');
+   }
+}
     document.getElementById('loginForm').addEventListener('submit', async (e)=>{
       e.preventDefault();
       const err=document.getElementById('err'); err.textContent='';
@@ -27,7 +44,13 @@
       if(!user_name){err.textContent='Username is required';return;}
       if(!password){err.textContent='Password is required';return;}
       try{ await SOC.api.login(user_name,password); SOC.showToast('Login successful','success'); location.href='/index.html'; }
-      catch(ex){ err.textContent=ex.message||'Login failed'; }
+     catch(ex){
+   localStorage.removeItem('token');
+
+   err.textContent =
+      ex.response?.data?.message ||
+      'Login failed';
+}
     });
   </script>
 </body>

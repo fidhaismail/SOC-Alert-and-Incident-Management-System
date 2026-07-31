@@ -35,20 +35,31 @@
     updateIncidentStatus:(id,status)=>request('/api/v1/incidents/'+id+'/status',{method:'PUT',body:JSON.stringify({status})}),
     assignAnalyst:(incident_id,analyst_id)=>request('/api/assign',{method:'POST',body:JSON.stringify({incident_id,analyst_id})}),
 
-    getAssets:()=>request('/assets').then(r=>r||[]),
-    createAsset:(payload)=>request('/assets',{method:'POST',body:JSON.stringify(payload)}),
-    linkAssetIncident:(incident_id,asset_id)=>request('/assets/link-incident',{method:'POST',body:JSON.stringify({incident_id,asset_id})}),
-    getAssetsByIncident:(incidentId)=>request('/assets/incident/'+incidentId).then(r=>r||[]),
+    getAssets:()=>request('/api/v1/assets'),
 
-    getResponses:()=>request('/responses').then(r=>r||[]),
-    getResponsesByIncident:(incidentId)=>request('/responses/incident/'+incidentId).then(r=>r||[]),
-    createResponse:(payload)=>request('/responses',{method:'POST',body:JSON.stringify(payload)}),
+createAsset:(payload)=>
+  request('/api/v1/assets', {
+    method:'POST',
+    body:JSON.stringify(payload)
+  }),
+
+linkAssetIncident:(incident_id,asset_id)=>
+  request('/api/v1/assets/link-incident', {
+    method:'POST',
+    body:JSON.stringify({incident_id,asset_id})
+  }),
+
+getAssetsByIncident:(incidentId)=>
+  request('/api/v1/assets/incident/'+incidentId),
+    getResponses:()=>request('/api/v1/responses').then(r=>r||[]),
+    getResponsesByIncident:(incidentId)=>request('/api/v1/responses/incident/'+incidentId).then(r=>r||[]),
+    createResponse:(payload)=>request('/api/v1/responses',{method:'POST',body:JSON.stringify(payload)}),
 
     getUsers:()=>request('/users').then(r=>r||[]),
     createUser:(payload)=>request('/users',{method:'POST',body:JSON.stringify(payload)}),
     updateUser:(id,payload)=>request('/users/'+id,{method:'PUT',body:JSON.stringify(payload)}),
     deleteUser:(id)=>request('/users/'+id,{method:'DELETE'}),
-    getAnalysts:()=>request('/analysts').then(r=>r||[]),
+    getAnalysts:()=>request('/users/analysts').then(r=>r||[]),
   };
 
   window.SOC={state,api,esc,showToast,logout,requireAuth,requireRole,paginate,setActiveNav,applyRoleNav};

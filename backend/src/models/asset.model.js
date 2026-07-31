@@ -1,3 +1,4 @@
+
 const pool = require('../config/db');
 
 // Create Asset
@@ -48,6 +49,53 @@ const deleteAsset = async (assetId) => {
   );
   return result.rows[0];
 };
+// LINK asset to incident
+const linkAssetToIncident = async (
+    incident_id,
+    asset_id
+) => {
+
+    const query = `
+        INSERT INTO incident_asset (
+            incident_id,
+            asset_id
+        )
+        VALUES ($1, $2)
+        RETURNING *;
+    `;
+
+    const values = [
+        incident_id,
+        asset_id
+    ];
+
+    const result =
+        await pool.query(query, values);
+
+    return result.rows[0];
+};
+
+// GET assets by incident
+const getAssetsByIncident = async (
+    incidentId
+) => {
+
+    const query = `
+        SELECT a.*
+        FROM incident_asset ia
+        JOIN asset a
+            ON a.asset_id = ia.asset_id
+        WHERE ia.incident_id = $1
+        ORDER BY a.asset_id
+    `;
+
+    const result = await pool.query(
+        query,
+        [incidentId]
+    );
+
+    return result.rows;
+};
 
 module.exports = {
   createAsset,
@@ -55,4 +103,6 @@ module.exports = {
   getAssetById,
   updateAsset,
   deleteAsset,
+  linkAssetToIncident,
+  getAssetsByIncident
 };

@@ -1,41 +1,60 @@
-const pool = require("../config/db");
-const bcrypt = require("bcrypt");
-const jwt = require("jsonwebtoken");
+const authService =
+    require("../services/auth.service");// this meanse that we are importing the authService module from the services directory. This module contains the business logic for authentication, such as verifying user credentials and generating JWT tokens.
 
-exports.login = async (req, res) => {
-  const { user_name, password } = req.body;
+// LOGIN
+exports.login = async (//this is the login controller function that will handle the login requests. It takes in the request, response, and next function as parameters. The function extracts the user_name and password from the request body, then calls the authService.login function to perform the login logic. If the login is successful, it returns the result as a JSON response. If there are any errors during the login process, it handles them accordingly and sends appropriate HTTP status codes and messages back to the client.
+    req,
+    res,
+    next
+) => {
 
-  try {
-    const result = await pool.query(
-      "SELECT * FROM app_user WHERE user_name = $1",
-      [user_name]
-    );
+    const {
+        user_name,
+        password
+    } = req.body;
 
-    if (result.rows.length === 0) {
-      return res.status(404).json({ message: "User not found" });
+    try {
+
+        const result =
+            await authService.login(
+                user_name,
+                password
+            );
+
+        res.json(result);
+
+    } catch (err) {
+
+        if (
+            err.message ===
+            "User not found"
+        ) {
+
+            return res.status(404).json({
+                message: err.message
+            });
+        }
+
+        if (
+            err.message ===
+            "Invalid password"
+        ) {
+
+            return res.status(401).json({
+                message: err.message
+            });
+        }
+
+        if (
+            err.message ===
+            "JWT secret is not configured"
+        ) {
+
+            return res.status(500).json({
+                message: err.message
+            });
+        }
+
+        next(err);
     }
-
-    const user = result.rows[0];
-    const isMatch = await bcrypt.compare(password, user.password);
-
-    if (!isMatch) {
-      return res.status(401).json({ message: "Invalid password" });
-    }
-
-    const jwtSecret = process.env.JWT_SECRET;
-    if (!jwtSecret) {
-      return res.status(500).json({ message: "JWT secret is not configured" });
-    }
-
-    const token = jwt.sign(
-      { user_id: user.user_id, role: user.role },
-      jwtSecret,
-      { expiresIn: "1h" }
-    );
-
-    res.json({ token });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: "Server error" });
-  }
 };

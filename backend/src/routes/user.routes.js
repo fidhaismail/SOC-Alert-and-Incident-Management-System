@@ -8,10 +8,10 @@ const { writeLimiter, readLimiter } = require("../middleware/rateLimit.middlewar
 const { createUser, getUsers, deleteUser, getAnalysts } = require("../controllers/user.controller");
 const { updateUser } = require("../controllers/user.controller");
 
-router.post("/users", writeLimiter, auth, role("Administrator"), createUser);
-router.get("/users", readLimiter, auth, role("Administrator"), getUsers);
-router.delete("/users/:id", writeLimiter, auth, role("Administrator"), deleteUser);
+router.post("/", writeLimiter, auth, role("Administrator"), createUser);
+router.get("/", readLimiter, auth, role("Administrator"), getUsers);
+router.delete("/:id", writeLimiter, auth, role("Administrator"), deleteUser);
 router.get("/analysts", readLimiter, auth, getAnalysts);
-router.put("/users/:id", auth, role("Administrator"), updateUser);
+router.put("/:id", auth, role("Administrator"), updateUser);
 
 module.exports = router;
