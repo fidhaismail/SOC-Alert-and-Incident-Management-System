@@ -2,8 +2,6 @@
 
 A database-driven application for managing and tracking **security alerts, incidents, analyst assignments, affected assets, and response actions** in a Security Operations Center (SOC).
 
-This project is developed as part of the **CS2011E DBMS Course Project – Winter 2026**.
-
 ---
 
 ## Project Overview
@@ -48,7 +46,7 @@ PostgreSQL Database
 
 The system follows a **three-tier architecture**:
 
-- **Presentation Layer** – HTML + Bootstrap UI
+- **Presentation Layer** – HTML + CSS
 - **Application Layer** – Node.js with Express.js
 - **Data Layer** – PostgreSQL database
 
@@ -139,7 +137,7 @@ timestamp
 **Frontend**
 
 - HTML
-- Bootstrap
+- CSS
 
 **Tools**
 
@@ -309,7 +307,3 @@ The system demonstrates the following SOC workflow:
 - Integration with SIEM tools
 
 ---
-
-## License
-
-This project is developed for academic purposes as part of the **DBMS course project**.
