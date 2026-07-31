@@ -192,12 +192,6 @@ Then open: `http://127.0.0.1:4000`
 5. Analyst records response actions and updates statuses.
 6. Team reviews progress from incident and dashboard views.
 
-## Team Members
-
-| Name | Role |
-|---|---|
-| Fidha Ismail | Project Lead / Development |
-| Additional Team Members | SOC domain analysis, testing, documentation |
 
 ## Project Deliverables
 
