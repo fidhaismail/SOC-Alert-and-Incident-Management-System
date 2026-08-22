@@ -59,3 +59,11 @@ exports.updateAlertStatus = async (alert_id, status) => {
     );
     return result.rows.length ? result.rows[0] : null;
 };
+
+exports.getAlertsByIncidentId = async (incidentId) => {
+    const result = await db.query(
+        'SELECT * FROM alert WHERE incident_id = $1 ORDER BY alert_timestamp DESC',
+        [incidentId]
+    );
+    return result.rows;
+};

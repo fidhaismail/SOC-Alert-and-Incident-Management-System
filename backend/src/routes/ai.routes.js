@@ -15,4 +15,13 @@ router.post(
   aiController.analyzeAlert
 );
 
+// POST /api/ai/incidents/:id/analyze
+router.post(
+  '/incidents/:id/analyze',
+  writeLimiter,
+  auth,
+  role(['Analyst', 'Manager', 'Administrator']),
+  aiController.analyzeIncident
+);
+
 module.exports = router;

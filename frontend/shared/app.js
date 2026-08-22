@@ -35,6 +35,7 @@
     getIncident:(id)=>request('/api/v1/incidents/'+id).then(r=>r.data||null),
     updateIncidentStatus:(id,status)=>request('/api/v1/incidents/'+id+'/status',{method:'PUT',body:JSON.stringify({status})}),
     assignAnalyst:(incident_id,analyst_id)=>request('/api/assign',{method:'POST',body:JSON.stringify({incident_id,analyst_id})}),
+    analyzeIncident:(id)=>request('/api/ai/incidents/'+id+'/analyze',{method:'POST'}).then(r=>r.data),
 
     getAssets:()=>request('/api/v1/assets'),
 

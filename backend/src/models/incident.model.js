@@ -16,9 +16,13 @@ exports.insertIncident = async (incident) => {
 
 exports.getIncidentById = async (id) => {
     const result = await db.query(
-    'SELECT * FROM incident WHERE incident_id = $1',[id]
+        `SELECT i.*, u.user_name AS assigned_analyst_name
+         FROM incident i
+         LEFT JOIN app_user u ON i.assigned_analyst_id = u.user_id
+         WHERE i.incident_id = $1`,
+        [id]
     );
-    return result.rows.length ? result.rows[0]: null;
+    return result.rows.length ? result.rows[0] : null;
 };
 
 exports.listIncidents = async () => {

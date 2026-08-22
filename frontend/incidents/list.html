@@ -16,7 +16,10 @@
     </div>
 
     <div class="panel" id="detailPanel">
-      <h3 style="margin-top:0">Incident Detail</h3>
+      <div class="header-row" style="margin-bottom:10px">
+        <h3 style="margin:0">Incident Detail</h3>
+        <button id="aiIncidentBtn" class="btn btn-ai" style="display:none">✨ AI Incident Analysis</button>
+      </div>
       <div id="detail" class="muted">Select an incident to view details.</div>
       <hr />
       <div class="row" style="margin-bottom:8px">
@@ -43,6 +46,21 @@
       </div>
     </div>
   </div>
+
+  <!-- AI Incident Analysis Modal -->
+  <div id="aiIncidentModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:760px">
+      <div class="modal-header">
+        <h3 id="incidentModalTitle">AI Incident Intelligence Assessment</h3>
+        <button id="closeIncidentModalBtn" class="modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="incidentModalBody"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;border-top:1px solid #e5e7eb;padding-top:12px">
+        <button id="dismissIncidentModalBtn" class="btn btn-secondary">Close</button>
+      </div>
+    </div>
+  </div>
+
   <script src="/shared/app.js"></script>
   <script>
     SOC.requireAuth(); SOC.setActiveNav(); SOC.applyRoleNav();
@@ -75,6 +93,7 @@
         const [inc,resp,as]=await Promise.all([SOC.api.getIncident(id),SOC.api.getResponsesByIncident(id),SOC.api.getAssetsByIncident(id)]);
         selectedIncidentId=inc.incident_id;
         document.getElementById('detailStatus').value=inc.incident_status;
+        document.getElementById('aiIncidentBtn').style.display='inline-block';
         document.getElementById('detail').innerHTML=`
           <div><b>#${inc.incident_id}</b> ${SOC.esc(inc.title)}</div>
           <div class='muted small'>Status: ${SOC.esc(inc.incident_status)} | Priority: ${SOC.esc(inc.priority)} | Assigned: ${SOC.esc(inc.assigned_analyst_name||inc.assigned_analyst_id||'-')}</div>
@@ -82,6 +101,86 @@
           <div style='margin-top:8px'><b>Response Timeline:</b>${resp.length?resp.map(r=>`<div class='small'>- [${SOC.esc(r.action_type)}] ${SOC.esc(r.action_description)}</div>`).join(''):' <span class="muted">No actions</span>'}</div>`;
       }catch(e){document.getElementById('detail').textContent=e.message;}
     }
+
+    function openIncidentModal(){ document.getElementById('aiIncidentModal').classList.remove('hidden'); }
+    function closeIncidentModal(){ document.getElementById('aiIncidentModal').classList.add('hidden'); }
+
+    async function runIncidentAnalysis(){
+      if(!selectedIncidentId){
+        SOC.showToast('Please select an incident first', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('aiIncidentBtn');
+      const originalText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = 'Analyzing Incident...';
+
+      try {
+        const data = await SOC.api.analyzeIncident(selectedIncidentId);
+        document.getElementById('incidentModalTitle').textContent = `AI Incident Intelligence — Incident #${selectedIncidentId}`;
+
+        const mitreList = (data.mitreTechniques || []).map(m => {
+          if(!m || m.id === 'N/A') return `<span class="muted small">Insufficient evidence for specific mapping</span>`;
+          return `<div style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:6px;padding:6px 10px;margin-bottom:6px;font-size:13px">
+            <b>${SOC.esc(m.id)}:</b> ${SOC.esc(m.name)} <span class="badge" style="background:#475569;margin-left:6px;font-size:11px">${m.confidence}% confidence</span>
+          </div>`;
+        }).join('');
+
+        const indicatorsList = (data.keyIndicators || []).map(ind => `<li>${SOC.esc(ind)}</li>`).join('');
+        const stepsList = (data.investigationSteps || []).map(step => `<li>${SOC.esc(step)}</li>`).join('');
+        const responseList = (data.recommendedResponse || []).map(resp => `<li>${SOC.esc(resp)}</li>`).join('');
+
+        document.getElementById('incidentModalBody').innerHTML = `
+          <div style="margin-bottom:14px">
+            <div class="triage-card-title" style="margin-bottom:4px">Executive Summary</div>
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;font-size:14px;line-height:1.5">
+              ${SOC.esc(data.summary)}
+            </div>
+          </div>
+
+          <div style="margin-bottom:14px">
+            <div class="triage-card-title" style="margin-bottom:4px">Threat Assessment & Scope</div>
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;font-size:13px;line-height:1.5">
+              ${SOC.esc(data.threatAssessment)}
+            </div>
+          </div>
+
+          <div class="triage-grid" style="margin-bottom:14px">
+            <div class="triage-card">
+              <div class="triage-card-title">Key Indicators & Observations</div>
+              <ul class="action-checklist" style="margin-top:4px">${indicatorsList}</ul>
+            </div>
+            <div class="triage-card">
+              <div class="triage-card-title">MITRE ATT&CK Techniques</div>
+              <div style="margin-top:6px">${mitreList}</div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:14px">
+            <div class="triage-card-title" style="margin-bottom:4px">Prioritized Investigation Steps</div>
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px">
+              <ul class="action-checklist">${stepsList}</ul>
+            </div>
+          </div>
+
+          <div>
+            <div class="triage-card-title" style="margin-bottom:4px">Advisory Recommended Response Plan</div>
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px">
+              <ul class="action-checklist">${responseList}</ul>
+            </div>
+          </div>
+        `;
+
+        openIncidentModal();
+      } catch(err) {
+        SOC.showToast(`Incident analysis failed: ${err.message}`, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+      }
+    }
+
     async function updateIncidentStatus(id,status){
       try{ await SOC.api.updateIncidentStatus(id,status); SOC.showToast('Incident status updated','success'); }
       catch(e){ SOC.showToast(e.message,'error'); }
@@ -112,6 +211,13 @@
       if(!selectedIncidentId){ SOC.showToast('Select an incident first','error'); return; }
       await updateIncidentStatus(selectedIncidentId,status);
     });
+    document.getElementById('aiIncidentBtn').addEventListener('click', runIncidentAnalysis);
+    document.getElementById('closeIncidentModalBtn').addEventListener('click', closeIncidentModal);
+    document.getElementById('dismissIncidentModalBtn').addEventListener('click', closeIncidentModal);
+    document.getElementById('aiIncidentModal').addEventListener('click', (e)=>{
+      if(e.target.id === 'aiIncidentModal') closeIncidentModal();
+    });
+
     ['q','pri','st'].forEach(id=>document.getElementById(id).addEventListener(id==='q'?'input':'change',()=>{page=1;render();}));
     document.getElementById('tb').addEventListener('click',(e)=>{ const btn=e.target.closest('.view-btn'); if(!btn) return; const id=Number(btn.getAttribute('data-incident-id')); if(id) viewIncident(id); });
     document.getElementById('tb').addEventListener('change', async (e)=>{ const sel=e.target.closest('.incident-status-select'); if(!sel) return; const id=Number(sel.getAttribute('data-incident-id')); const status=sel.value; if(id&&status) await updateIncidentStatus(id,status); });
