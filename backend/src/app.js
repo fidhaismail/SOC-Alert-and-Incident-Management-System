@@ -15,6 +15,7 @@ const alertRoutes = require('./routes/alert.routes');
 const incidentRoutes = require('./routes/incident.routes');
 const assetRoutes = require('./routes/asset.routes');
 const responseRoutes = require('./routes/response.routes');
+const aiRoutes = require('./routes/ai.routes');
 
 app.get('/', (req, res) => {
   res.send('Server is working');
@@ -28,6 +29,7 @@ app.use('/api/v1', alertRoutes);
 app.use('/api/v1', incidentRoutes);
 app.use('/api/v1/assets', assetRoutes);
 app.use('/api/v1/responses', responseRoutes);
+app.use('/api/ai', aiRoutes);
 
 const frontendPath = path.resolve(__dirname, "../../frontend");
 const apiPrefixes = ["/auth", "/test", "/api","/users"];

@@ -20,10 +20,26 @@
       <div class="header-row" style="margin-top:8px"><button id="prev" class="btn btn-secondary">Prev</button><span id="pg" class="muted"></span><button id="next" class="btn btn-secondary">Next</button></div>
     </div>
   </div>
+
+  <!-- AI Analysis Modal -->
+  <div id="aiModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle">AI Alert Triage Assessment</h3>
+        <button id="closeModalBtn" class="modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="modalBody"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;border-top:1px solid #e5e7eb;padding-top:12px">
+        <button id="modalEscalateBtn" class="btn btn-warn">Escalate to Incident</button>
+        <button id="modalDismissBtn" class="btn btn-secondary">Close</button>
+      </div>
+    </div>
+  </div>
+
   <script src="/shared/app.js"></script>
   <script>
     SOC.requireAuth(); SOC.setActiveNav();
-    let all=[],page=1;
+    let all=[],page=1,activeAlertId=null;
     const alertStatuses=['New','In Progress','Closed'];
     function filtered(){
       const q=document.getElementById('q').value.toLowerCase().trim();
@@ -46,6 +62,7 @@
           </td>
           <td>${a.incident_id?`#${a.incident_id}`:'-'}</td>
           <td>
+            <button class="btn btn-ai ai-analyze-btn" data-alert-id="${a.alert_id}">✨ AI Analyze</button>
             <button class="btn btn-warn esc-btn" data-alert-id="${a.alert_id}">Escalate</button>
             <button class="btn btn-secondary link-prefill-btn" data-alert-id="${a.alert_id}">Link</button>
           </td>
@@ -59,14 +76,121 @@
     async function updateStatus(id,status){ try{ await SOC.api.updateAlertStatus(id,status); SOC.showToast('Alert status updated','success'); }catch(e){ SOC.showToast(e.message,'error'); }finally{ load(); } }
     function prefillLink(alertId){ document.getElementById('linkAlertId').value=alertId; document.getElementById('linkIncidentId').focus(); }
     async function doLink(){ const alert_id=Number(document.getElementById('linkAlertId').value); const incident_id=Number(document.getElementById('linkIncidentId').value); if(!alert_id||!incident_id){SOC.showToast('Provide alert and incident ids','error'); return;} try{await SOC.api.linkAlertIncident(alert_id,incident_id); SOC.showToast('Linked successfully','success'); document.getElementById('linkAlertId').value=''; document.getElementById('linkIncidentId').value=''; load();}catch(e){SOC.showToast(e.message,'error');} }
+
+    function openModal(){ document.getElementById('aiModal').classList.remove('hidden'); }
+    function closeModal(){ document.getElementById('aiModal').classList.add('hidden'); }
+
+    async function analyzeAlert(alertId, btn){
+      activeAlertId = alertId;
+      const originalText = btn ? btn.innerHTML : '';
+      if(btn){ btn.disabled = true; btn.innerHTML = 'Analyzing...'; }
+
+      try {
+        const data = await SOC.api.analyzeAlert(alertId);
+        document.getElementById('modalTitle').textContent = `AI Triage Assessment — Alert #${alertId}`;
+        
+        const riskColor = data.riskScore >= 75 ? 'var(--danger)' : (data.riskScore >= 45 ? 'var(--warn)' : 'var(--ok)');
+        const mitreContent = data.mitreTechnique && data.mitreTechnique.id !== 'N/A' 
+          ? `<b>${SOC.esc(data.mitreTechnique.id)}:</b> ${SOC.esc(data.mitreTechnique.name)} <span class="muted small">(${data.mitreTechnique.confidence}% confidence)</span>`
+          : `<span class="muted">Insufficient evidence for specific mapping</span>`;
+
+        const actionsList = (data.recommendedActions || []).map(act => `<li>${SOC.esc(act)}</li>`).join('');
+
+        document.getElementById('modalBody').innerHTML = `
+          <div class="triage-grid">
+            <div class="triage-card">
+              <div class="triage-card-title">Threat Classification</div>
+              <div class="triage-card-value">${SOC.esc(data.threatType)}</div>
+            </div>
+            <div class="triage-card">
+              <div class="triage-card-title">Assessed Severity</div>
+              <div class="triage-card-value">
+                <span class="badge sev-${SOC.esc(data.severity)}">${SOC.esc(data.severity)}</span>
+              </div>
+            </div>
+            <div class="triage-card">
+              <div class="triage-card-title">Risk Score (0 - 100)</div>
+              <div class="risk-meter">
+                <span style="font-weight:bold;font-size:16px;color:${riskColor}">${data.riskScore}/100</span>
+                <div class="risk-bar-wrap">
+                  <div class="risk-bar" style="width:${data.riskScore}%;background:${riskColor}"></div>
+                </div>
+              </div>
+            </div>
+            <div class="triage-card">
+              <div class="triage-card-title">MITRE ATT&CK Technique</div>
+              <div class="triage-card-value" style="font-size:13px">${mitreContent}</div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:14px">
+            <div class="triage-card-title" style="margin-bottom:4px">Analyst Reasoning</div>
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;font-size:13px;line-height:1.5">
+              ${SOC.esc(data.reasoning)}
+            </div>
+          </div>
+
+          <div>
+            <div class="triage-card-title" style="margin-bottom:4px">Advisory Recommended Actions</div>
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px">
+              <ul class="action-checklist">${actionsList}</ul>
+            </div>
+          </div>
+        `;
+
+        openModal();
+      } catch(err) {
+        SOC.showToast(`AI Analysis failed: ${err.message}`, 'error');
+      } finally {
+        if(btn){ btn.disabled = false; btn.innerHTML = originalText; }
+      }
+    }
+
     document.getElementById('q').addEventListener('input',()=>{page=1;render();});
     document.getElementById('sev').addEventListener('change',()=>{page=1;render();});
     document.getElementById('st').addEventListener('change',()=>{page=1;render();});
-    document.getElementById('tb').addEventListener('click',(e)=>{ const escBtn=e.target.closest('.esc-btn'); if(escBtn){ const id=Number(escBtn.getAttribute('data-alert-id')); if(id) convertAlert(id); return; } const lpBtn=e.target.closest('.link-prefill-btn'); if(lpBtn){ const id=Number(lpBtn.getAttribute('data-alert-id')); if(id) prefillLink(id); } });
-    document.getElementById('tb').addEventListener('change',(e)=>{ const sel=e.target.closest('.alert-status-select'); if(!sel) return; const id=Number(sel.getAttribute('data-alert-id')); const status=sel.value; if(id&&status) updateStatus(id,status); });
+    document.getElementById('tb').addEventListener('click',(e)=>{
+      const aiBtn=e.target.closest('.ai-analyze-btn');
+      if(aiBtn){
+        const id=Number(aiBtn.getAttribute('data-alert-id'));
+        if(id) analyzeAlert(id, aiBtn);
+        return;
+      }
+      const escBtn=e.target.closest('.esc-btn');
+      if(escBtn){
+        const id=Number(escBtn.getAttribute('data-alert-id'));
+        if(id) convertAlert(id);
+        return;
+      }
+      const lpBtn=e.target.closest('.link-prefill-btn');
+      if(lpBtn){
+        const id=Number(lpBtn.getAttribute('data-alert-id'));
+        if(id) prefillLink(id);
+      }
+    });
+    document.getElementById('tb').addEventListener('change',(e)=>{
+      const sel=e.target.closest('.alert-status-select');
+      if(!sel) return;
+      const id=Number(sel.getAttribute('data-alert-id'));
+      const status=sel.value;
+      if(id&&status) updateStatus(id,status);
+    });
     document.getElementById('prev').addEventListener('click',()=>{page--;render();});
     document.getElementById('next').addEventListener('click',()=>{page++;render();});
     document.getElementById('linkBtn').addEventListener('click',doLink);
+
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('modalDismissBtn').addEventListener('click', closeModal);
+    document.getElementById('modalEscalateBtn').addEventListener('click', async ()=>{
+      if(!activeAlertId) return;
+      closeModal();
+      await convertAlert(activeAlertId);
+    });
+
+    document.getElementById('aiModal').addEventListener('click', (e)=>{
+      if(e.target.id === 'aiModal') closeModal();
+    });
+
     load();
   </script>
 </body>

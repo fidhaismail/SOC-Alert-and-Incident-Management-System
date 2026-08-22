@@ -4,7 +4,7 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "test": "jest",
+    "test": "node test_ai_triage.js",
     "start": "node server.js"
   },
   "keywords": [],

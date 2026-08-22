@@ -29,6 +29,7 @@
     updateAlertStatus:(id,status)=>request('/api/v1/alerts/'+id+'/status',{method:'PUT',body:JSON.stringify({status})}),
     convertAlert:(id)=>request('/api/v1/alerts/'+id+'/convert',{method:'POST'}),
     linkAlertIncident:(alert_id,incident_id)=>request('/api/v1/alerts/assign',{method:'PUT',body:JSON.stringify({alert_id,incident_id})}),
+    analyzeAlert:(id)=>request('/api/ai/alerts/'+id+'/analyze',{method:'POST'}).then(r=>r.data),
 
     getIncidents:()=>request('/api/v1/incidents').then(r=>r.data||[]),
     getIncident:(id)=>request('/api/v1/incidents/'+id).then(r=>r.data||null),
