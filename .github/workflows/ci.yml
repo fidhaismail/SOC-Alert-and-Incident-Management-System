@@ -115,7 +115,7 @@ jobs:
                 "npm run build",
                 "cd ../backend",
                 "npm ci --omit=dev",
-                "pm2 restart soc-backend"
+                "sudo -u ubuntu -H pm2 restart soc-backend"
               ]
             }' \
             --query "Command.CommandId" \
