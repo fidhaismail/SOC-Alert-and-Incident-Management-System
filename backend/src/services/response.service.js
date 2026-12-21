@@ -1,5 +1,6 @@
 const responseModel =
     require("../models/response.model");
+const createServiceError = require("../utils/serviceError");
 
 // GET all responses
 exports.getResponses = async () => {
@@ -25,8 +26,9 @@ exports.createResponse = async (
         !action_description
     ) {
 
-        throw new Error(
-            "incident_id, action_type, and action_description are required"
+        throw createServiceError(
+            "incident_id, action_type, and action_description are required",
+            400
         );
     }
 

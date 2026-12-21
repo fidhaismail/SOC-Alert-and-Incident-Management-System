@@ -55,6 +55,12 @@ exports.login = async (//this is the login controller function that will handle 
             });
         }
 
+        if (err.statusCode) {
+            return res.status(err.statusCode).json({
+                message: err.message
+            });
+        }
+
         next(err);
     }
 };

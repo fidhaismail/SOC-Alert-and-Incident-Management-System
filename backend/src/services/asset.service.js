@@ -1,5 +1,7 @@
 const assetModel =
     require("../models/asset.model");
+const createServiceError = require("../utils/serviceError");
+const VALID_CRITICALITIES = ["Low", "Medium", "High", "Critical"];
 
 // CREATE asset
 exports.createAsset = async (data) => {
@@ -18,8 +20,16 @@ exports.createAsset = async (data) => {
         !criticality
     ) {
 
-        throw new Error(
-            "asset_name, asset_type and criticality are required"
+        throw createServiceError(
+            "asset_name, asset_type and criticality are required",
+            400
+        );
+    }
+
+    if (!VALID_CRITICALITIES.includes(criticality)) {
+        throw createServiceError(
+            "criticality must be one of Low, Medium, High, Critical",
+            400
         );
     }
 
@@ -49,8 +59,9 @@ exports.linkAssetToIncident = async (
 
     if (!incident_id || !asset_id) {
 
-        throw new Error(
-            "incident_id and asset_id are required"
+        throw createServiceError(
+            "incident_id and asset_id are required",
+            400
         );
     }
 

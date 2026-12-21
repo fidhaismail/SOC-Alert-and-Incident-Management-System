@@ -1,59 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard - SOC Portal</title>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
-  <link rel="stylesheet" href="/shared/common.css" />
-</head>
-<body>
-  <div class="navbar">
-    <h2><i class="fas fa-shield-alt"></i> SOC Portal</h2>
-    <div class="nav-links">
-      <a data-nav="index.html" href="/index.html">Dashboard</a>
-      <a data-nav="alerts/list.html" href="/alerts/list.html">Alerts</a>
-      <a data-nav="incidents/list.html" href="/incidents/list.html">Incidents</a>
-      <a data-nav="assets/list.html" href="/assets/list.html">Assets</a>
-      <a data-nav="responses/list.html" href="/responses/list.html">Responses</a>
-      <a data-nav="users/list.html" data-role="Administrator" href="/users/list.html">Users</a>
-      <a href="#" onclick="SOC.logout()">Logout</a>
-    </div>
-  </div>
-  <div class="main">
-    <div class="header-row">
-      <h2>Dashboard Overview</h2>
-      <div class="muted" id="whoami"></div>
-    </div>
-    <div class="card-grid" id="stats"></div>
-    <div class="panel">
-      <h3 style="margin-top:0">Recent Activity</h3>
-      <div id="activity" class="muted">Loading...</div>
-    </div>
-  </div>
-  <script src="/shared/app.js"></script>
-  <script>
-    SOC.requireAuth(); SOC.setActiveNav(); SOC.applyRoleNav();
-    const user=SOC.state.user||{}; document.getElementById('whoami').textContent = user.role ? `Role: ${user.role}` : '';
-    async function load(){
-      try{
-        const [alerts,incidents,responses]=await Promise.all([SOC.api.getAlerts(),SOC.api.getIncidents(),SOC.api.getResponses()]);
-        const critical=alerts.filter(a=>a.severity_level==='Critical').length;
-        const high=alerts.filter(a=>a.severity_level==='High').length;
-        const openInc=incidents.filter(i=>i.incident_status==='Open'||i.incident_status==='In Progress').length;
-        document.getElementById('stats').innerHTML=`
-          <div class='card'><h3>${critical}</h3><p>Critical Alerts</p></div>
-          <div class='card'><h3>${high}</h3><p>High Alerts</p></div>
-          <div class='card'><h3>${openInc}</h3><p>Open/In-Progress Incidents</p></div>
-          <div class='card'><h3>${responses.length}</h3><p>Response Actions</p></div>`;
-        const items=[];
-        alerts.slice(0,3).forEach(a=>items.push(`Alert #${a.alert_id}: ${SOC.esc(a.alert_description)}`));
-        incidents.slice(0,3).forEach(i=>items.push(`Incident #${i.incident_id}: ${SOC.esc(i.title)}`));
-        responses.slice(0,3).forEach(r=>items.push(`Response #${r.action_id}: ${SOC.esc(r.action_type)}`));
-        document.getElementById('activity').innerHTML = items.length ? items.map(x=>`<div style='padding:6px 0;border-bottom:1px solid #eee'>${x}</div>`).join('') : 'No activity yet';
-      }catch(e){ document.getElementById('activity').textContent=e.message; }
-    }
-    load();
-  </script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SOC Portal</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>

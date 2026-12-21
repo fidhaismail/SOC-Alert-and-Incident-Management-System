@@ -5,6 +5,8 @@ const userModel =
 
 const logModel =
     require("../models/log.model");
+const createServiceError = require("../utils/serviceError");
+const VALID_ROLES = ["Analyst", "Manager", "Administrator"];
 
 // CREATE user
 exports.createUser = async (
@@ -18,6 +20,20 @@ exports.createUser = async (
         password,
         role
     } = data;
+
+    if (!user_name || !email || !password || !role) {
+        throw createServiceError(
+            "user_name, email, password and role are required",
+            400
+        );
+    }
+
+    if (!VALID_ROLES.includes(role)) {
+        throw createServiceError(
+            "Invalid role",
+            400
+        );
+    }
 
     // check existing email
     const existing =

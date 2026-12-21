@@ -3,13 +3,26 @@ const bcrypt = require("bcrypt");//this line imports the bcrypt library, which i
 const jwt = require("jsonwebtoken");//this line imports the jsonwebtoken library, which is used for creating and verifying JSON Web Tokens (JWTs). JWTs are a compact and secure way to transmit information between parties, often used for authentication and authorization purposes. In this code, we will use JWTs to generate tokens for authenticated users, which can be used to access protected routes in the application.
 
 const authModel =
-    require("../models/auth.model");// this line imports the authModel module from the models directory. This module contains the database queries related to authentication, such as fetching user details based on the username. The authModel will be used in the authService to interact with the database and perform operations like retrieving user information for login purposes.
+    require("../models/auth.model");
+const createServiceError = require("../utils/serviceError");
 
 // LOGIN
 exports.login = async (
     user_name,
     password
 ) => {
+
+    if (
+        typeof user_name !== "string" ||
+        !user_name.trim() ||
+        typeof password !== "string" ||
+        !password
+    ) {
+        throw createServiceError(
+            "Username and password are required",
+            400
+        );
+    }
 
     // get user
     const user =
