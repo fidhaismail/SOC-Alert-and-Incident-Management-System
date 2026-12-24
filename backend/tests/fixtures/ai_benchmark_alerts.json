@@ -1,0 +1,182 @@
+[
+  {
+    "alert_id": 1,
+    "category": "Brute Force",
+    "alert_description": "Multiple failed SSH login attempts for user root from 203.0.113.45 (142 attempts in 5 minutes), followed by a successful login.",
+    "severity_level": "High",
+    "status": "New",
+    "alert_timestamp": "2026-12-23T10:00:00.000Z",
+    "expectedMitreIds": ["T1110"]
+  },
+  {
+    "alert_id": 2,
+    "category": "Brute Force",
+    "alert_description": "Web login endpoint /api/auth returned 320 failed login responses for 48 usernames from a single IP 198.51.100.23 within 2 minutes, indicating password spraying.",
+    "severity_level": "High",
+    "status": "New",
+    "alert_timestamp": "2026-12-23T10:01:00.000Z",
+    "expectedMitreIds": ["T1110"]
+  },
+  {
+    "alert_id": 3,
+    "category": "Brute Force",
+    "alert_description": "Authentication logs show repeated failed RDP logins with invalid credentials from 192.0.2.77 against WIN-SRV-01.",
+    "severity_level": "Medium",
+    "status": "New",
+    "alert_timestamp": "2026-12-23T10:02:00.000Z",
+    "expectedMitreIds": ["T1110"]
+  },
+  {
+    "alert_id": 4,
+    "category": "Phishing",
+    "alert_description": "User reported an email from a spoofed payroll domain containing a link to a credential harvesting page at hxxps://payroll-verify[.]example; multiple users clicked the link.",
+    "severity_level": "High",
+    "status": "New",
+    "alert_timestamp": "2026-12-23T10:03:00.000Z",
+    "expectedMitreIds": ["T1566"]
+  },
+  {
+    "alert_id": 5,
+    "category": "Phishing",
+    "alert_description": "Email gateway flagged a message with a macro-enabled attachment 'Invoice.docm' sent to the finance team; the attachment attempts to download a payload.",
+    "severity_level": "High",
+    "status": "New",
+    "alert_timestamp": "2026-12-23T10:04:00.000Z",
+    "expectedMitreIds": ["T1566", "T1204"]
+  },
+  {
+    "alert_id": 6,
+    "category": "SQL Injection",
+    "alert_description": "WAF alerted on a request to /products?id=1' OR '1'='1 with a SQL injection pattern and UNION SELECT in the query string from 203.0.113.90.",
+    "severity_level": "High",
+    "status": "New",
+    "alert_timestamp": "2026-12-23T10:05:00.000Z",
+    "expectedMitreIds": ["T1190"]
+  },
+  {
+    "alert_id": 7,
+    "category": "SQL Injection",
+    "alert_description": "Repeated POST requests to /login containing '; DROP TABLE users;-- and a sqlmap user-agent string from an external IP.",
+    "severity_level": "High",
+    "status": "New",
+    "alert_timestamp": "2026-12-23T10:06:00.000Z",
+    "expectedMitreIds": ["T1190"]
+  },
+  {
+    "alert_id": 8,
+    "category": "Port Scan",
+    "alert_description": "Firewall logs show a single source 198.51.100.12 connecting to 1,024 TCP ports on 10.0.0.15 within 30 seconds, mostly SYN packets.",
+    "severity_level": "Medium",
+    "status": "New",
+    "alert_timestamp": "2026-12-23T10:07:00.000Z",
+    "expectedMitreIds": ["T1046"]
+  },
+  {
+    "alert_id": 9,
+    "category": "Port Scan",
+    "alert_description": "IDS detected an nmap SYN scan from 203.0.113.201 across internal subnet 10.0.0.0/24.",
+    "severity_level": "Medium",
+    "status": "New",
+    "alert_timestamp": "2026-12-23T10:08:00.000Z",
+    "expectedMitreIds": ["T1046"]
+  },
+  {
+    "alert_id": 10,
+    "category": "Suspicious Scripting",
+    "alert_description": "EDR detected powershell.exe -enc <base64> spawning from WINWORD.EXE on workstation WKS-042.",
+    "severity_level": "High",
+    "status": "New",
+    "alert_timestamp": "2026-12-23T10:09:00.000Z",
+    "expectedMitreIds": ["T1059"]
+  },
+  {
+    "alert_id": 11,
+    "category": "Suspicious Scripting",
+    "alert_description": "Process creation shows powershell.exe with DownloadString from http://evil.example/p.ps1 and execution policy bypass on server APP-02.",
+    "severity_level": "High",
+    "status": "New",
+    "alert_timestamp": "2026-12-23T10:10:00.000Z",
+    "expectedMitreIds": ["T1059"]
+  },
+  {
+    "alert_id": 12,
+    "category": "Data Exfiltration / C2",
+    "alert_description": "Netflow shows a 4.2 GB outbound transfer from database server 10.0.0.20 to unknown external IP 203.0.113.77 over port 443 within 10 minutes.",
+    "severity_level": "Critical",
+    "status": "New",
+    "alert_timestamp": "2026-12-23T10:11:00.000Z",
+    "expectedMitreIds": ["T1041"]
+  },
+  {
+    "alert_id": 13,
+    "category": "Data Exfiltration / C2",
+    "alert_description": "Proxy logs show regular HTTPS beacon traffic from infected host 10.0.0.44 to C2 domain cdn-update.example every 60 seconds with encoded payloads.",
+    "severity_level": "High",
+    "status": "New",
+    "alert_timestamp": "2026-12-23T10:12:00.000Z",
+    "expectedMitreIds": ["T1071"]
+  },
+  {
+    "alert_id": 14,
+    "category": "Data Exfiltration / C2",
+    "alert_description": "DLP alert: an archive containing 12,000 customer records was uploaded to personal cloud storage from a finance workstation.",
+    "severity_level": "High",
+    "status": "New",
+    "alert_timestamp": "2026-12-23T10:13:00.000Z",
+    "expectedMitreIds": ["T1567", "T1041"]
+  },
+  {
+    "alert_id": 15,
+    "category": "Credential Dumping",
+    "alert_description": "EDR detected procdump.exe -ma lsass.exe and mimikatz sekurlsa::logonpasswords on domain controller DC-01.",
+    "severity_level": "Critical",
+    "status": "New",
+    "alert_timestamp": "2026-12-23T10:14:00.000Z",
+    "expectedMitreIds": ["T1003"]
+  },
+  {
+    "alert_id": 16,
+    "category": "Insufficient Evidence",
+    "alert_description": "System monitor reported a generic anomaly with no additional details.",
+    "severity_level": "Low",
+    "status": "New",
+    "alert_timestamp": "2026-12-23T10:15:00.000Z",
+    "expectedMitreIds": ["N/A"]
+  },
+  {
+    "alert_id": 17,
+    "category": "Insufficient Evidence",
+    "alert_description": "User reported their computer feels slow; no logs or indicators were provided.",
+    "severity_level": "Low",
+    "status": "New",
+    "alert_timestamp": "2026-12-23T10:16:00.000Z",
+    "expectedMitreIds": ["N/A"]
+  },
+  {
+    "alert_id": 18,
+    "category": "Insufficient Evidence",
+    "alert_description": "Backup job completed successfully with a warning about disk space.",
+    "severity_level": "Low",
+    "status": "New",
+    "alert_timestamp": "2026-12-23T10:17:00.000Z",
+    "expectedMitreIds": ["N/A"]
+  },
+  {
+    "alert_id": 19,
+    "category": "Insufficient Evidence",
+    "alert_description": "A single user mistyped their password once and then logged in successfully; no other failures occurred.",
+    "severity_level": "Low",
+    "status": "New",
+    "alert_timestamp": "2026-12-23T10:18:00.000Z",
+    "expectedMitreIds": ["N/A"]
+  },
+  {
+    "alert_id": 20,
+    "category": "Insufficient Evidence",
+    "alert_description": "Alert generated for unusual activity; description field is empty except for 'please review'.",
+    "severity_level": "Medium",
+    "status": "New",
+    "alert_timestamp": "2026-12-23T10:19:00.000Z",
+    "expectedMitreIds": ["N/A"]
+  }
+]
